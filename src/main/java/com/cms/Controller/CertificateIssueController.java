@@ -39,6 +39,7 @@ public class CertificateIssueController {
     UserActivityService userActivityService;
 
     @GetMapping
+    // Handles show Certificate Issue Form.
     public String showCertificateIssueForm(HttpSession session, Model model) {
         model.addAttribute("certificatesIssued", certificateIssueService.issueList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -47,6 +48,7 @@ public class CertificateIssueController {
     }
 
     @GetMapping("/all-issued")
+    // Handles show Certificate All Form.
     public String showCertificateAllForm(HttpSession session, Model model) {
         model.addAttribute("certificatesIssued", certificateIssueService.issueList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -55,6 +57,7 @@ public class CertificateIssueController {
     }
 
     @GetMapping("/client-certificate-issue")
+    // Handles show Client Certificate Issue Form.
     public String showClientCertificateIssueForm(HttpSession session, Model model) {
         model.addAttribute("certificatesIssued", certificateIssueService.issueList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -63,6 +66,7 @@ public class CertificateIssueController {
     }
 
     @GetMapping("/client-all-issued")
+    // Handles show Client Certificate All Form.
     public String showClientCertificateAllForm(HttpSession session, Model model) {
         model.addAttribute("certificatesIssued", certificateIssueService.issueList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -70,10 +74,8 @@ public class CertificateIssueController {
         return "client-certificate-issue-all";
     }
 
-
-
-
     @PostMapping("/student/{studentId}")
+    // Handles operation.
     public ResponseEntity<Map<String, Object>> getCertificate(@PathVariable Student studentId, @RequestParam("collectorName") String collectorName, @RequestParam("signature") String signatureBase64) {
 
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -92,10 +94,7 @@ public class CertificateIssueController {
         Map<String, Object> response = new HashMap<>();
 
         if (certificate.isPresent()) {
-            // Convert base64 signature to byte array
             byte[] signatureBytes = Base64.getDecoder().decode(signatureBase64);
-
-            // Save the certificate issuance details
             CertificateIssue issueDetails = certificateIssueService.saveIssueDetails(studentId, currentUser, collectorName, signatureBytes);
 
             if (issueDetails != null) {
@@ -128,27 +127,27 @@ public class CertificateIssueController {
         return ResponseEntity.ok(response);
     }
 
-
     @PostMapping("/bulk")
+    // Handles operation.
     public ResponseEntity<List<Map<String, Object>>> verifyBulkCertificates(@RequestParam("file") MultipartFile file) {
         try {
             List<Map<String, Object>> results = certificateIssueService.issueBulkCertificates(file);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
-            e.printStackTrace(); // Log the error
+            e.printStackTrace(); 
             return ResponseEntity.badRequest().body(null);
         }
     }
 
-
     @GetMapping("/all")
     @ResponseBody
+    // Handles certificate Issue List.
     public List<CertificateIssue> certificateIssueList() {
         return certificateIssueService.issueList();
     }
 
-
     @DeleteMapping("/delete/{issueId}")
+    // Deletes Issue Details.
     public ResponseEntity<String> deleteIssueDetails(@PathVariable int issueId) {
         if (certificateIssueService.existsByIssueId(issueId)) {
             certificateIssueService.deleteIssueDetail(issueId);

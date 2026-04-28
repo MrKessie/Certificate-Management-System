@@ -13,10 +13,12 @@ public enum GraduateClass {
         this.displayName = displayName;
     }
 
+    // Gets Display Name.
     public String getDisplayName() {
         return displayName;
     }
 
+    // Handles from Display Name.
     public static GraduateClass fromDisplayName(String displayName) {
         for (GraduateClass graduateClass : values()) {
             if (graduateClass.getDisplayName().equalsIgnoreCase(displayName)) {

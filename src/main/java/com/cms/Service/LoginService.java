@@ -10,18 +10,18 @@ public class LoginService {
 
     @Autowired
     UserRepository userRepository;
-
+    // Finds User.
     public User findUser(int userId) {
         return userRepository.findById(userId);
     }
 
+    // Updates User.
     public void updateUser(User user) {
         userRepository.save(user);
     }
 
+    // Finds User.
     public User findUser(int userId, String password) {
         return userRepository.findUserByUserIdAndPassword(userId, password);
     }
-
-
 }

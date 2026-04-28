@@ -1,6 +1,5 @@
 package com.cms.Configurations;
 
-
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -23,31 +22,29 @@ import java.util.Collection;
 @EnableWebSecurity
 public class SecurityConfiguration {
 
-
-
     @Autowired
     CustomUserDetailsService customUserDetailsService;
 
     @Autowired
     PasswordEncoder passwordEncoder;
 
-
     @Bean
+    // Handles security Filter Chain.
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login", "/register", "/register/user", "/").permitAll() // Public URLs
-                        .requestMatchers("/static/styles/**", "/static/scripts/**", "/static/images/**").permitAll() // Public resources
-                        .requestMatchers("/admin/**").hasRole("ADMIN") // Admin access only
-                        .requestMatchers("/client/**").hasRole("CLIENT") // Client access only
-                        .anyRequest().authenticated() // All other URLs require authentication
+                        .requestMatchers("/login", "/register", "/register/user", "/").permitAll() 
+                        .requestMatchers("/static/styles/**", "/static/scripts/**", "/static/images/**").permitAll() 
+                        .requestMatchers("/admin/**").hasRole("ADMIN") 
+                        .requestMatchers("/client/**").hasRole("CLIENT") 
+                        .anyRequest().authenticated() 
                 )
                 .csrf(csrf -> csrf.disable())
                 .formLogin(form -> form
-                        .loginPage("/login") // Custom login page
+                        .loginPage("/login") 
                         .loginProcessingUrl("/perform_login")
-                        .usernameParameter("userId") // Use userId instead of username
-                        .passwordParameter("password") // Password remains the same
+                        .usernameParameter("userId") 
+                        .passwordParameter("password") 
                         .permitAll()
                         .successHandler(new AuthenticationSuccessHandler() {
                                             @Override
@@ -65,28 +62,23 @@ public class SecurityConfiguration {
                                                 }
                                             }
                         })
-                        .failureUrl("/login?error=true") // Redirect to login page with error
+                        .failureUrl("/login?error=true") 
                 )
                 .logout(logout -> logout
-                        .logoutUrl("/logout")  // URL to trigger the logout
-                        .logoutSuccessUrl("/login?logout")  // Redirect to login page after logout
-                        .invalidateHttpSession(true)  // Invalidate session
-                        .deleteCookies("JSESSIONID")  // Delete session cookies
+                        .logoutUrl("/logout")  
+                        .logoutSuccessUrl("/login?logout")  
+                        .invalidateHttpSession(true)  
+                        .deleteCookies("JSESSIONID")  
                         .permitAll()
                 );
 
         return http.build();
     }
 
-
     @Autowired
+    // Handles configure.
     public void configure(AuthenticationManagerBuilder auth) throws Exception {
         auth.userDetailsService(customUserDetailsService).passwordEncoder(passwordEncoder);
     }
-
-//    @Bean
-//    public PasswordEncoder passwordEncoder() {
-//        return new BCryptPasswordEncoder();
-//    }
 
 }

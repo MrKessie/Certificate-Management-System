@@ -35,11 +35,10 @@ public class CertificateService {
 
     @Autowired
     StudentService studentService;
-
+    // Adds Certificate.
     public Certificate addCertificate(Certificate certificate) {
-        // Check if certificate with the given ID already exists
         if (certificateRepository.existsById(certificate.getCertificateId())) {
-            return null; // Certificate with this ID already exists
+            return null; 
         }
 
         certificate.setDateAdded(LocalDateTime.now());
@@ -47,20 +46,22 @@ public class CertificateService {
         return certificateRepository.save(certificate);
     }
 
-
-
+    // Handles all Certificate Lis.
     public List<Certificate> allCertificateLis() {
         return certificateRepository.findAll();
     }
 
+    // Checks exists By Certificate Path.
     public boolean existsByCertificatePath(String certificatePath) {
         return certificateRepository.existsByCertificatePath(certificatePath);
     }
 
+    // Checks exists By Certificate Id.
     public boolean existsByCertificateId(int certificateId) {
         return certificateRepository.existsById(certificateId);
     }
 
+    // Deletes Certificate.
     public boolean deleteCertificate(int certificateId) {
         if (certificateRepository.existsById(certificateId)) {
             certificateRepository.deleteById(certificateId);
@@ -68,17 +69,16 @@ public class CertificateService {
         }
         return false;
     }
-
-
+    // Finds By Student Id.
     public Optional<Certificate> findByStudentId(Student studentId) {
         return certificateRepository.findByStudentId(studentId);
     }
 
+    // Gets All Certificates.
     public List<Certificate> getAllCertificates() {
         return certificateRepository.findAll();
     }
-
-
+    // Handles bulk Verify.
     public List<VerificationResults> bulkVerify(List<Integer> studentIds) {
         List<VerificationResults> results = new ArrayList<>();
 
@@ -100,6 +100,7 @@ public class CertificateService {
         return results;
     }
 
+    // Handles parse Excel File.
     public List<Integer> parseExcelFile(MultipartFile file) throws Exception {
         List<Integer> studentIds = new ArrayList<>();
 
@@ -118,8 +119,7 @@ public class CertificateService {
         return studentIds;
     }
 
-
-
+    // Imports Certificates.
     public List<Map<String, Object>> importCertificates(MultipartFile file) throws IOException {
         List<Map<String, Object>> results = new ArrayList<>();
 
@@ -127,7 +127,7 @@ public class CertificateService {
             Sheet sheet = workbook.getSheetAt(0);
 
             for (Row row : sheet) {
-                if (row.getRowNum() == 0) continue; // Skip header row
+                if (row.getRowNum() == 0) continue; 
 
                 Map<String, Object> result = new HashMap<>();
                 int certificateId = (int) row.getCell(0).getNumericCellValue();
@@ -149,6 +149,7 @@ public class CertificateService {
         return results;
     }
 
+    // Handles create Certificate From Row.
     private Certificate createCertificateFromRow(Row row) {
         Certificate certificate = new Certificate();
         certificate.setCertificateId((int) row.getCell(0).getNumericCellValue());
@@ -163,8 +164,7 @@ public class CertificateService {
         certificate.setDateEdited(LocalDateTime.now());
         return certificate;
     }
-
-
+    // Returns total Certificates.
     public long totalCertificates() {
         return certificateRepository.count();
     }

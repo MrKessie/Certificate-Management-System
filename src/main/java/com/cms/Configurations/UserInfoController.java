@@ -20,20 +20,18 @@ public class UserInfoController {
     private CustomUserDetailsService customUserDetailsService;
 
     @GetMapping("/user-info")
+    // Gets User Info.
     public ResponseEntity<Map<String, String>> getUserInfo(Authentication authentication) {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String username = userDetails.getUsername();
-        // Assuming you use userId as username in UserDetails
         User user = customUserDetailsService.getUserByUserId(Integer.parseInt(username));
 
         Map<String, String> userInfo = new HashMap<>();
         userInfo.put("fullName", user.getFullName());
-        userInfo.put("role", user.getRole().name()); // Assuming Role is an enum
+        userInfo.put("role", user.getRole().name()); 
         userInfo.put("userId", String.valueOf(user.getUserId()));
 
         return ResponseEntity.ok(userInfo);
     }
-
-
 
 }

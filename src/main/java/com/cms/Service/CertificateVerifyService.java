@@ -28,7 +28,7 @@ public class CertificateVerifyService {
 
     @Autowired
     StudentRepository studentRepository;
-
+    // Handles save Verification Details.
     public CertificateVerify saveVerificationDetails(Student student, User userId, String employer, String organization, byte[] signature) {
         if (!studentRepository.existsByStudentId(student.getStudentId())) {
             return null;
@@ -48,18 +48,16 @@ public class CertificateVerifyService {
 
             return verification;
     }
-
-
+    // Handles verify List.
     public List<CertificateVerify> verifyList() {
         return certificateVerifyRepository.findAll();
     }
 
-
+    // Checks exists By Verification Id.
     public boolean existsByVerificationId(int verificationId) {
         return certificateVerifyRepository.existsById(verificationId);
     }
-
-
+    // Deletes Verification.
     public boolean deleteVerification(int verificationId) {
         if (certificateVerifyRepository.existsById(verificationId)) {
             certificateVerifyRepository.deleteById(verificationId);
@@ -68,11 +66,11 @@ public class CertificateVerifyService {
         return false;
     }
 
+    // Finds By Student Id.
     public Optional<CertificateVerify> findByStudentId(Student studentId) {
         return certificateVerifyRepository.findByStudent(studentId);
     }
-
-
+    // Handles verify Bulk Certificates.
     public List<Map<String, Object>> verifyBulkCertificates(MultipartFile file) throws IOException {
         List<Map<String, Object>> results = new ArrayList<>();
 
@@ -80,18 +78,14 @@ public class CertificateVerifyService {
             Sheet sheet = workbook.getSheetAt(0);
 
             for (Row row : sheet) {
-//                Cell cell = row.getCell(0);
                 int studentId = (int) row.getCell(0).getNumericCellValue();
                 int userId = (int) row.getCell(1).getNumericCellValue();
                 String employerName = row.getCell(2).getStringCellValue();
                 String organizationName = row.getCell(3).getStringCellValue();
-
-                // Find the Student entity first
                 Optional<Student> student = studentRepository.findById(studentId);
                 Map<String, Object> response = new HashMap<>();
 
                 if (student.isPresent()) {
-                    // Now use the Student entity to find the certificate
                     Optional<Certificate> certificate = certificateRepository.findByStudentId(student.get());
 
                     if (certificate.isPresent()) {
@@ -104,10 +98,9 @@ public class CertificateVerifyService {
                         response.put("classHonours", certificate.get().getGraduateClass());
 
                         String relativePath = certificate.get().getCertificatePath();
-                        String baseUrl = "http://localhost/"; // Adjust as necessary
+                        String baseUrl = "http://localhost/"; 
                         String fullUrl = baseUrl + relativePath;
                         response.put("viewLink", fullUrl);
-
 
                         CertificateVerify certificateVerify = new CertificateVerify();
                         Optional<User> userOptional = Optional.ofNullable(userRepository.findById(userId));
@@ -142,8 +135,7 @@ public class CertificateVerifyService {
         }
         return results;
     }
-
-
+    // Returns total Verified Certificates.
     public long totalVerifiedCertificates() {
         return certificateVerifyRepository.count();
     }

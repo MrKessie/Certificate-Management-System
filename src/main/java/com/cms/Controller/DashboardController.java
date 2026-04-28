@@ -38,6 +38,7 @@ public class DashboardController {
     }
 
     @GetMapping("/admin/dashboard")
+    // Handles show Dashboard.
     public String showDashboard(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -53,7 +54,6 @@ public class DashboardController {
         model.addAttribute("totalCertificates", certificateService.totalCertificates());
 
         LocalDate currentDate = LocalDate.now();
-        // Format the date as needed
         String formattedDate = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy"));
         model.addAttribute("currentDate", formattedDate);
 
@@ -61,6 +61,7 @@ public class DashboardController {
     }
 
     @GetMapping("/client/dashboard")
+    // Handles show Dashboard Page.
     public String showDashboardPage(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -76,7 +77,6 @@ public class DashboardController {
         model.addAttribute("totalCertificates", certificateService.totalCertificates());
 
         LocalDate currentDate = LocalDate.now();
-        // Format the date as needed
         String formattedDate = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy"));
         model.addAttribute("currentDate", formattedDate);
 
@@ -84,6 +84,7 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard/homepage")
+    // Handles show Home Page.
     public String showHomePage(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -97,7 +98,6 @@ public class DashboardController {
         model.addAttribute("totalVerifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
         model.addAttribute("totalIssuedCertificates", certificateIssueService.totalCertificatesIssued());
         model.addAttribute("totalCertificates", certificateService.totalCertificates());
-
 
         return "admin-dashboard";
     }

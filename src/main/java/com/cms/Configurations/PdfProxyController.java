@@ -12,9 +12,10 @@ import org.springframework.web.client.RestTemplate;
 public class PdfProxyController {
 
     @GetMapping("/proxy/certificates")
+    // Gets Certificate.
     public ResponseEntity<byte[]> getCertificate(@RequestParam String pdfPath) {
         RestTemplate restTemplate = new RestTemplate();
-        String url = "http://localhost" + pdfPath;  // Modify to actual URL
+        String url = "http://localhost" + pdfPath;  
 
         ResponseEntity<byte[]> response = restTemplate.exchange(
                 url, HttpMethod.GET, null, byte[].class);

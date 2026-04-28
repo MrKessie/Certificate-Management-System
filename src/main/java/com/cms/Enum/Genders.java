@@ -10,10 +10,12 @@ public enum Genders {
         this.displayName = displayName;
     }
 
+    // Gets Display Name.
     public String getDisplayName() {
         return displayName;
     }
 
+    // Handles from Display Name.
     public static Genders fromDisplayName(String displayName) {
         for (Genders gender : values()) {
             if (gender.getDisplayName().equalsIgnoreCase(displayName)) {

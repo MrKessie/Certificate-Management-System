@@ -47,9 +47,8 @@ public class StudentController {
 
     @Autowired
     UserActivityService userActivityService;
-
-
     @GetMapping
+    // Handles show Student AAdd Page.
     public String showStudentAAddPage(HttpSession session, Model model) {
         model.addAttribute("students", studentService.allStudents());
         model.addAttribute("faculties", departmentService.getAllFaculties());
@@ -61,14 +60,12 @@ public class StudentController {
         return "student";
     }
 
-
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
-
     @PostMapping("/add")
     public ResponseEntity<String> addStudent(@RequestParam int studentId, @RequestParam String studentName, @RequestParam Faculty faculty,
                              @RequestParam Department department, @RequestParam Programme programme, @RequestParam AcademicYear academicYear) {
@@ -92,9 +89,8 @@ public class StudentController {
         return ResponseEntity.ok("Student added successfully!");
     }
 
-
-    //=============METHOD TO IMPORT  DEPARTMENT=============//
     @PostMapping("/import-students")
+    // Handles operation.
     public ResponseEntity<?> importStudents(@RequestParam("file") MultipartFile file) throws IOException {
         User currentUser = getCurrentUser();
         Map<String, Object> response = new HashMap<>();
@@ -103,7 +99,6 @@ public class StudentController {
         StudentImportResult result = studentService.importStudent(file);
             userActivityService.logActivity(currentUser, "IMPORT_STUDENT_START",
                     "Started importing students from file: " + file.getOriginalFilename());
-
 
         response.put("addedCount", result.getAddedStudent().size());
         response.put("notAddedStudents", result.getNotAddedStudent());
@@ -122,16 +117,14 @@ public class StudentController {
         }
     }
 
-
-
     @GetMapping("/all")
     @ResponseBody
+    // Handles student List List.
     public List<Student> studentListList() {
         return studentService.allStudents();
     }
-
-
     @DeleteMapping("/delete/{studentId}")
+    // Deletes Student.
     public ResponseEntity<String> deleteStudent(@PathVariable int studentId) {
         User currentUser = getCurrentUser();
         if (studentService.existsByStudentId(studentId)) {
@@ -147,23 +140,25 @@ public class StudentController {
         }
     }
 
-
-
+    // Gets Faculty Name.
     public String getFacultyName(int facultyId) {
         Optional<Faculty> facultyOptional = facultyService.getFacultyById(facultyId);
         return facultyOptional.map(Faculty::getFacultyName).orElse("Unknown");
     }
 
+    // Gets Department Name.
     public String getDepartmentName(int departmentId) {
         Optional<Department> departmentOptional = departmentService.getDepartmentById(departmentId);
         return departmentOptional.map(Department::getDepartmentName).orElse("Unknown");
     }
 
+    // Gets Programme Name.
     public String getProgrammeName(int programmeId) {
         Optional<Programme> programmeOptional = programmeService.getProgrammeById(programmeId);
         return programmeOptional.map(Programme::getProgrammeName).orElse("Unknown");
     }
 
+    // Gets Academic Year.
     public String getAcademicYear(int academicYearId) {
         Optional<AcademicYear> academicYearIdOptional = academicYearService.getAcademicYearById(academicYearId);
         return academicYearIdOptional.map(AcademicYear::getAcademicYear).orElse("Unknown");

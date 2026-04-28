@@ -25,8 +25,7 @@ public class DepartmentService {
 
     @Autowired
     FacultyRepository facultyRepository;
-
-    //=============METHOD TO ADD DEPARTMENT=============//
+    // Adds Department.
     public Department addDepartment(int departmentId, String departmentName, Faculty faculty) {
         if (departmentRepository.existsByDepartmentId(departmentId)) {
             return null;
@@ -43,18 +42,15 @@ public class DepartmentService {
 
         return department;
     }
-
-    //=============METHOD TO LIST ALL DEPARTMENTS=============//
+    // Handles all Departments.
     public List<Department> allDepartments() {
         return departmentRepository.findAll();
     }
-
-
+    // Checks exists By Department Id.
     public boolean existsByDepartmentId(int departmentId) {
         return departmentRepository.existsByDepartmentId(departmentId);
     }
-
-    //=============METHOD TO DELETE DEPARTMENT=============//
+    // Deletes Department.
     public boolean deleteDepartment(int id) {
         if (departmentRepository.existsById(id)) {
             departmentRepository.deleteById(id);
@@ -62,23 +58,19 @@ public class DepartmentService {
         }
         return false;
     }
-
-    //=============METHOD TO GET DEPARTMENT=============//
+    // Gets Department By Id.
     public Optional<Department> getDepartmentById(int departmentId) {
         return departmentRepository.getByDepartmentId(departmentId);
     }
-
+    // Finds By Id.
     public Department findById(int departmentId) {
         return departmentRepository.findByDepartmentId(departmentId);
     }
-
-    //=============METHOD TO GET ALL FACULTIES=============//
+    // Gets All Faculties.
     public List<Faculty> getAllFaculties() {
         return facultyRepository.findAll();
     }
-
-
-    //=============METHOD TO PARSE EXCEL FILE=============//
+    // Imports Excel File.
     public List<Department> importExcelFile(MultipartFile file) throws IOException {
         List<Department> departments = new ArrayList<>();
 
@@ -91,7 +83,6 @@ public class DepartmentService {
                 Row row = rowIterator.next();
 
                 if (row.getRowNum() == 0) {
-                    // Skip the header row
                     continue;
                 }
 
@@ -112,8 +103,7 @@ public class DepartmentService {
         }
         return departments;
     }
-
-    //=============METHOD TO IMPORT ACADEMIC YEAR FROM EXCEL FILE=============//
+    // Imports Department.
     public DepartmentImportResult importDepartment(MultipartFile file) throws IOException {
         List<Department> departments = importExcelFile(file);
         List<Department> addedDepartments = new ArrayList<>();
@@ -138,12 +128,11 @@ public class DepartmentService {
 
         return new DepartmentImportResult(addedDepartments, notAddedDepartments);
     }
-
-
+    // Returns total Departments.
     public long totalDepartments() {
         return departmentRepository.count();
     }
-
+    // Updates Department.
     public Department updateDepartment(Department department) {
         Department editedDepartment = departmentRepository.findById(department.getDepartmentId())
                 .orElseThrow(() -> new RuntimeException("Department not found"));

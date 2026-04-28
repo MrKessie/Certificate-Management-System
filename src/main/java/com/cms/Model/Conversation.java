@@ -3,8 +3,6 @@ package com.cms.Model;
 import com.cms.Enum.ConversationStatus;
 import jakarta.persistence.*;
 
-import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -32,56 +30,68 @@ public class Conversation {
     @Column(name = "is_active")
     private boolean isActive;
 
-    // Getters and Setters
+    // Handles Conversation.
     public Conversation() {
         this.startedAt = LocalDateTime.now();
         this.isActive = true;
     }
 
+    // Gets Conversation Id.
     public int getConversationId() {
         return conversationId;
     }
 
+    // Sets Conversation Id.
     public void setConversationId(int conversationId) {
         this.conversationId = conversationId;
     }
 
+    // Gets Initiator.
     public User getInitiator() {
         return initiator;
     }
 
+    // Sets Initiator.
     public void setInitiator(User initiator) {
         this.initiator = initiator;
     }
 
+    // Gets Responder.
     public User getResponder() {
         return responder;
     }
 
+    // Sets Responder.
     public void setResponder(User responder) {
         this.responder = responder;
     }
 
+    // Gets Status.
     public ConversationStatus getStatus() {
         return status;
     }
 
+    // Sets Status.
     public void setStatus(ConversationStatus status) {
         this.status = status;
     }
 
+    // Gets Started At.
     public LocalDateTime getStartedAt() {
         return startedAt;
     }
 
+    // Sets Started At.
     public void setStartedAt(LocalDateTime startedAt) {
         this.startedAt = startedAt;
     }
 
+    // Checks is Active.
     public boolean isActive() {
         return isActive;
     }
 
+    // Sets Active.
     public void setActive(boolean active) {
         isActive = active;
     }

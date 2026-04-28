@@ -11,6 +11,7 @@ public enum MessageType {
         this.displayName = displayName;
     }
 
+    // Gets Display Name.
     public String getDisplayName() {
         return displayName;
     }

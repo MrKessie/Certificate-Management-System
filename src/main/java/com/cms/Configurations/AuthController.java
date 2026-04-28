@@ -21,6 +21,7 @@ public class AuthController {
     UserService userService;
 
     @GetMapping("/certificate-management-system/user")
+    // Handles show Registration Form.
     public String showRegistrationForm(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -29,12 +30,10 @@ public class AuthController {
     }
 
     @GetMapping("/login")
+    // Handles show Login Form.
     public String showLoginForm() {
         return "login";
     }
-
-
-
 
     @PostMapping("/register/user")
     public ResponseEntity<String> addUser(@RequestParam int userId, @RequestParam String fullName, @RequestParam String username,

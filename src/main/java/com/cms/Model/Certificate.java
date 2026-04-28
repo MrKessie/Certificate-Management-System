@@ -47,6 +47,7 @@ public class Certificate {
     @UpdateTimestamp
     private LocalDateTime dateEdited;
 
+    // Handles Certificate.
     public Certificate() {
     }
 
@@ -63,89 +64,104 @@ public class Certificate {
         this.dateEdited = LocalDateTime.now();
     }
 
-//    public Certificate(Student student, String studentName, AcademicYear academicYear, Programme programme, Department department, String graduateClass, String certificatePath) {
-//    }
-
-
+    // Gets Certificate Id.
     public int getCertificateId() {
         return certificateId;
     }
 
+    // Sets Certificate Id.
     public void setCertificateId(int certificateId) {
         this.certificateId = certificateId;
     }
 
+    // Gets Student Id.
     public Student getStudentId() {
         return studentId;
     }
 
+    // Sets Student Id.
     public void setStudentId(Student student) {
         this.studentId = student;
     }
 
+    // Gets Student Name.
     public String getStudentName() {
         return studentName;
     }
 
+    // Sets Student Name.
     public void setStudentName(String studentName) {
         this.studentName = studentName;
     }
 
+    // Gets Academic Year.
     public AcademicYear getAcademicYear() {
         return academicYear;
     }
 
+    // Sets Academic Year.
     public void setAcademicYear(AcademicYear academicYear) {
         this.academicYear = academicYear;
     }
 
+    // Gets Programme.
     public Programme getProgramme() {
         return programme;
     }
 
+    // Sets Programme.
     public void setProgramme(Programme programme) {
         this.programme = programme;
     }
 
+    // Gets Department.
     public Department getDepartment() {
         return department;
     }
 
+    // Sets Department.
     public void setDepartment(Department department) {
         this.department = department;
     }
 
+    // Gets Graduate Class.
     public String getGraduateClass() {
         return graduateClass;
     }
 
+    // Sets Graduate Class.
     public void setGraduateClass(String graduateClass) {
         this.graduateClass = graduateClass;
     }
 
+    // Gets Certificate Path.
     public String getCertificatePath() {
         return certificatePath;
     }
 
+    // Sets Certificate Path.
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
     }
 
+    // Gets Date Added.
     public LocalDateTime getDateAdded() {
         return dateAdded;
     }
 
+    // Sets Date Added.
     public void setDateAdded(LocalDateTime dateAdded) {
         this.dateAdded = dateAdded;
     }
 
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }
 }
-
 

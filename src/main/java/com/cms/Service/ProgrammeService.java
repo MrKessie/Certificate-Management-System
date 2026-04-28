@@ -29,11 +29,10 @@ public class ProgrammeService {
 
     @Autowired
     DepartmentRepository departmentRepository;
-
-    // Add new programme, update programme details, delete programme, etc.
+    // Adds Programme.
     public Programme addProgramme(int programmeId, String programmeName, Faculty faculty, Department department) {
         if (programmeRepository.existsByProgrammeId(programmeId)) {
-            return null; // Programme ID already exists
+            return null;
         }
 
         Programme programme = new Programme();
@@ -48,15 +47,17 @@ public class ProgrammeService {
         return programme;
     }
 
+    // Handles all Programmes.
     public List<Programme> allProgrammes() {
-        List<Programme> programmes = (List<Programme>) programmeRepository.findAll();
-        return programmes;
+           return (List<Programme>) programmeRepository.findAll();
     }
 
+    // Checks exists By Programme Id.
     public boolean existsByProgrammeId(int programmeId) {
         return programmeRepository.existsById(programmeId);
     }
 
+    // Deletes Programme.
     public boolean deleteProgramme(int id) {
         if (programmeRepository.existsById(id)) {
             programmeRepository.deleteById(id);
@@ -64,22 +65,22 @@ public class ProgrammeService {
         }
         return false;
     }
-
-
+    // Gets Programme By Id.
     public Optional<Programme> getProgrammeById(int programmeId) {
-        return programmeRepository.getByProgrammeId(programmeId);
+           return programmeRepository.getByProgrammeId(programmeId);
     }
 
+    // Finds By Id.
     public Programme findById(int programmeId) {
         return programmeRepository.findByProgrammeId(programmeId);
     }
 
+    // Gets All Faculties.
     public List<Faculty> getAllFaculties() {
         return facultyRepository.findAll();
     }
 
-
-    //=============METHOD TO PARSE EXCEL FILE=============//
+    // Imports Programme.
     public ProgrammeImportResult importProgramme(MultipartFile file) throws IOException {
         List<Programme> programmes = importExcelFile(file);
         List<Programme> addedProgrammes = new ArrayList<>();
@@ -108,6 +109,7 @@ public class ProgrammeService {
         return new ProgrammeImportResult(addedProgrammes, notAddedProgrammes);
     }
 
+    // Imports Excel File.
     public List<Programme> importExcelFile(MultipartFile file) throws IOException {
         List<Programme> programmes = new ArrayList<>();
         try (InputStream inputStream = file.getInputStream()) {
@@ -117,7 +119,6 @@ public class ProgrammeService {
             while (rowIterator.hasNext()) {
                 Row row = rowIterator.next();
                 if (row.getRowNum() == 0) {
-                    // Skip the header row
                     continue;
                 }
                 Programme programme = new Programme();
@@ -135,19 +136,17 @@ public class ProgrammeService {
         return programmes;
     }
 
+    // Returns total Programmes.
     public long totalProgrammes() {
         return programmeRepository.count();
     }
-
-
+    // Updates Programme.
     public Programme updateProgramme(Programme programme) {
         Programme editedProgramme = programmeRepository.findById(programme.getProgrammeId())
                 .orElseThrow(() -> new RuntimeException("Programme not found"));
 
-        // Update the programme name
         editedProgramme.setProgrammeName(programme.getProgrammeName());
 
-        // Update the faculty if provided
         if (programme.getFaculty() != null && programme.getFaculty().getFacultyId() != 0) {
             Faculty faculty = facultyRepository.findById(programme.getFaculty().getFacultyId())
                     .orElseThrow(() -> new RuntimeException("Faculty not found with id: " + programme.getFaculty().getFacultyId()));
@@ -156,7 +155,6 @@ public class ProgrammeService {
             throw new RuntimeException("Invalid faculty data provided");
         }
 
-        // Update the department if provided
         if (programme.getDepartment() != null && programme.getDepartment().getDepartmentId() != 0) {
             Department department = departmentRepository.findById(programme.getDepartment().getDepartmentId())
                     .orElseThrow(() -> new RuntimeException("Department not found with id: " + programme.getDepartment().getDepartmentId()));
@@ -165,10 +163,8 @@ public class ProgrammeService {
             throw new RuntimeException("Invalid department data provided");
         }
 
-        // Update the dateEdited
         editedProgramme.setDateEdited(LocalDateTime.now());
 
-        // Save the updated programme
         return programmeRepository.save(editedProgramme);
     }
 

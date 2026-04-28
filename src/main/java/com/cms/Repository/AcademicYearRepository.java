@@ -8,8 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface AcademicYearRepository extends JpaRepository<AcademicYear, Integer> {
-//    AcademicYear findById(int id);
-
     boolean existsById(int academicYearId);
 
     boolean existsByAcademicYear(String AcademicYear);

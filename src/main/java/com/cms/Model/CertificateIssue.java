@@ -24,7 +24,6 @@ public class CertificateIssue {
             foreignKeyDefinition = "FOREIGN KEY (student_id) REFERENCES student(student_id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private Student studentId;
 
-
     @Lob
     @Column(columnDefinition = "LONGBLOB")
     private byte[] signature;
@@ -37,67 +36,72 @@ public class CertificateIssue {
     @UpdateTimestamp
     private LocalDateTime dateEdited;
 
-
+    // Gets Issue Id.
     public int getIssueId() {
         return issueId;
     }
 
+    // Sets Issue Id.
     public void setIssueId(int issueId) {
         this.issueId = issueId;
     }
 
+    // Gets Student Id.
     public Student getStudentId() {
         return studentId;
     }
 
+    // Sets Student Id.
     public void setStudentId(Student studentId) {
         this.studentId = studentId;
     }
 
+    // Gets Collector Name.
     public String getCollectorName() {
         return collectorName;
     }
 
+    // Sets Collector Name.
     public void setCollectorName(String collectorName) {
         this.collectorName = collectorName;
     }
 
+    // Gets User Id.
     public User getUserId() {
         return userId;
     }
 
+    // Sets User Id.
     public void setUserId(User userId) {
         this.userId = userId;
     }
 
+    // Gets Signature.
     public byte[] getSignature() {
         return signature;
     }
 
+    // Sets Signature.
     public void setSignature(byte[] signature) {
         this.signature = signature;
     }
 
-    //    public String getIssueStatus() {
-//        return issueStatus;
-//    }
-//
-//    public void setIssueStatus(String issueStatus) {
-//        this.issueStatus = issueStatus;
-//    }
-
+    // Gets Date Issued.
     public LocalDateTime getDateIssued() {
         return dateIssued;
     }
 
+    // Sets Date Issued.
     public void setDateIssued(LocalDateTime dateIssued) {
         this.dateIssued = dateIssued;
     }
 
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }

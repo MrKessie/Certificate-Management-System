@@ -1,14 +1,14 @@
 package com.cms.UpdateRequest;
 
 public class FacultyUpdateRequest {
-//    @NotBlank(message = "Faculty name is required")
     private String facultyName;
 
-    // Getters and Setters
+    // Gets Faculty Name.
     public String getFacultyName() {
         return facultyName;
     }
 
+    // Sets Faculty Name.
     public void setFacultyName(String facultyName) {
         this.facultyName = facultyName;
     }

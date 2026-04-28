@@ -2,25 +2,22 @@ package com.cms.Service;
 
 import com.cms.Model.UserActivity;
 
-
 import com.itextpdf.io.source.ByteArrayOutputStream;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfWriter;
 
-
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Paragraph;
 import com.itextpdf.layout.element.Table;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 
-
 @Service
 public class PdfReportService {
+    // Handles generate User Activity Report.
     public byte[] generateUserActivityReport(List<UserActivity> activities) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PdfWriter writer = new PdfWriter(baos);
@@ -48,9 +45,7 @@ public class PdfReportService {
 
         return baos.toByteArray();
     }
-
-
-
+    // Handles generate Table Stats Report.
     public byte[] generateTableStatsReport(Map<String, Long> tableStats) throws IOException {
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
         PdfWriter writer = new PdfWriter(baos);
@@ -59,8 +54,6 @@ public class PdfReportService {
 
         document.add(new Paragraph("Table Statistics Report"));
         document.add(new Paragraph("\n"));
-
-        // iText 7 requires specifying the number of columns in the Table constructor
         Table table = new Table(2);
         table.addCell("Table Name");
         table.addCell("Row Count");

@@ -35,68 +35,82 @@ public class CertificateVerify {
     @UpdateTimestamp
     private LocalDateTime dateEdited;
 
-
+    // Gets Verification Id.
     public int getVerificationId() {
         return verificationId;
     }
 
+    // Sets Verification Id.
     public void setVerificationId(int verificationId) {
         this.verificationId = verificationId;
     }
 
+    // Gets Student.
     public Student getStudent() {
         return student;
     }
 
+    // Sets Student.
     public void setStudent(Student student) {
         this.student = student;
     }
 
+    // Gets Employer.
     public String getEmployer() {
         return employer;
     }
 
+    // Sets Employer.
     public void setEmployer(String employer) {
         this.employer = employer;
     }
 
+    // Gets User Id.
     public User getUserId() {
         return userId;
     }
 
+    // Sets User Id.
     public void setUserId(User userId) {
         this.userId = userId;
     }
 
+    // Gets Signature.
     public byte[] getSignature() {
         return signature;
     }
 
+    // Sets Signature.
     public void setSignature(byte[] signature) {
         this.signature = signature;
     }
 
+    // Gets Organization.
     public String getOrganization() {
         return organization;
     }
 
+    // Sets Organization.
     public void setOrganization(String organization) {
         this.organization = organization;
     }
 
+    // Gets Date Verified.
     public LocalDateTime getDateVerified() {
         return dateVerified;
     }
 
+    // Sets Date Verified.
     public void setDateVerified(LocalDateTime dateVerified) {
         this.dateVerified = dateVerified;
     }
 
-
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }

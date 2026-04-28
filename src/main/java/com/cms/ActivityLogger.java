@@ -3,8 +3,6 @@ package com.cms;
 import com.cms.Model.User;
 import com.cms.Repository.UserRepository;
 import com.cms.Service.UserActivityService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
@@ -31,6 +29,7 @@ public class ActivityLogger implements HandlerInterceptor {
     public void applicationMethods() {}
 
     @Around("applicationMethods()")
+    // Handles log Activity.
     public Object logActivity(ProceedingJoinPoint joinPoint) throws Throwable {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.isAuthenticated()) {

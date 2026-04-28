@@ -32,17 +32,10 @@ public class DepartmentController {
     UserService userService;
 
     @Autowired
-    UserActivityService userActivityService;
-
-//    @GetMapping("/department-all")
-//    public String showDepartmentAllPage(HttpSession session, Model model) {
-//        model.addAttribute("departments", departmentService.allDepartments());
-//        User loggedInUser = (User) session.getAttribute("loggedInUser");
-//        model.addAttribute("loggedInUser", loggedInUser);
-//        return "department-all";
-//    }
+    UserActivityService userActivityService;
 
     @GetMapping
+    // Handles show Department Add Page.
     public String showDepartmentAddPage(HttpSession session, Model model) {
         model.addAttribute("faculties", departmentService.getAllFaculties());
         model.addAttribute("departments", departmentService.allDepartments());
@@ -50,21 +43,14 @@ public class DepartmentController {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
         return "department";
-    }
+    }
 
-//    @GetMapping("/department-edit")
-//    public String showDepartmentEditPage(HttpSession session, Model model) {
-//        User loggedInUser = (User) session.getAttribute("loggedInUser");
-//        model.addAttribute("loggedInUser", loggedInUser);
-//        return "department-edit";
-//    }
-
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
 
     @PostMapping("/add")
     public ResponseEntity<String> addDepartment(@RequestParam int departmentId, @RequestParam String departmentName,
@@ -89,10 +75,8 @@ public class DepartmentController {
         return ResponseEntity.ok("Department added successfully!");
 
     }
-
-
-    //=============METHOD TO IMPORT  DEPARTMENT=============//
     @PostMapping("/import-departments")
+    // Handles operation.
     public ResponseEntity<?> importDepartments(@RequestParam("file") MultipartFile file) throws IOException {
         User currentUser = getCurrentUser();
         Map<String, Object> response = new HashMap<>();
@@ -122,11 +106,13 @@ public class DepartmentController {
 
     @GetMapping("/all")
     @ResponseBody
+    // Handles department List.
     public List<Department> departmentList() {
         return departmentService.allDepartments();
     }
 
     @DeleteMapping("/delete/{departmentId}")
+    // Deletes Department.
     public ResponseEntity<String> deleteDepartment(@PathVariable int departmentId) {
         User currentUser = getCurrentUser();
         if (departmentService.existsByDepartmentId(departmentId)) {
@@ -143,18 +129,17 @@ public class DepartmentController {
 
     @GetMapping("/facultyName/{facultyId}")
     @ResponseBody
+    // Gets Faculty Name.
     public String getFacultyName(@PathVariable int facultyId) {
         Optional<Faculty> faculty = facultyService.getFacultyById(facultyId);
         return faculty.get().getFacultyName();
     }
 
-
-
     @GetMapping("/all/departments")
     @ResponseBody
+    // Gets Department.
     public List<Department> getDepartment() {
         List<Department> departments = departmentService.allDepartments();
-        // Create a new list of simplified faculty objects with only id and name
         List<Department> newDepartment = new ArrayList<>();
         for (Department department : departments) {
             Department simplifiedDepartment = new Department();
@@ -165,8 +150,8 @@ public class DepartmentController {
         return newDepartment;
     }
 
-
     @PutMapping("/update")
+    // Updates Department.
     public ResponseEntity<?> updateDepartment(@RequestBody Department department) {
         User currentUser = getCurrentUser();
         try {

@@ -48,9 +48,8 @@ public class CertificateController {
     @Autowired
     UserActivityService userActivityService;
 
-
-
     @GetMapping("/certificate-add")
+    // Handles show Certificate Add Form.
     public String showCertificateAddForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateService.allCertificateLis());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -59,6 +58,7 @@ public class CertificateController {
     }
 
     @GetMapping("/client-certificate-add")
+    // Handles show Client Certificate Add Form.
     public String showClientCertificateAddForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateService.allCertificateLis());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -66,20 +66,18 @@ public class CertificateController {
         return "client-certificate-add";
     }
 
-
     @GetMapping("/bulk")
+    // Handles show Bulk Verify Form.
     public String showBulkVerifyForm() {
         return "academic-year";
     }
 
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
-
-    //========== METHOD TO UPLOAD A CERTIFICATE ==========
     @PostMapping("/add")
     public ResponseEntity<Map<String, String>> uploadCertificate(@RequestParam int certificateId, @RequestParam("studentId") int studentId,
                                                                  @RequestParam String studentName, @RequestParam Programme programme,
@@ -88,8 +86,6 @@ public class CertificateController {
 
         User currentUser = getCurrentUser();
         Map<String, String> response = new HashMap<>();
-
-        // Check if certificate with the given ID already exists
         if (certificateService.existsByCertificateId(certificateId)) {
             response.put("status", "error");
             response.put("message", "Certificate already exists.");
@@ -106,8 +102,6 @@ public class CertificateController {
                     "Attempted to add existing certificate: " + certificateId);
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
-
-        // Save file to XAMPP server
         String uploadDir = "C:\\xampp\\htdocs\\certificates\\";
         String originalFileName = certificateFile.getOriginalFilename();
         String filePath = uploadDir + originalFileName;
@@ -117,11 +111,7 @@ public class CertificateController {
             dest.getParentFile().mkdirs();
         }
         certificateFile.transferTo(dest);
-
-        // Log success
         System.out.println("File saved successfully");
-
-        // Save certificate record to database
         Certificate certificate = new Certificate();
         certificate.setCertificateId(certificateId);
         certificate.setCertificatePath(relativePath);
@@ -148,11 +138,8 @@ public class CertificateController {
                 "Attempted to add existing certificate: " + certificateId);
         return ResponseEntity.ok(response);
     }
-
-
-
-    //========== METHOD TO IMPORT CERTIFICATE FROM AN EXCEL FILE
     @PostMapping("/import")
+    // Handles operation.
     public ResponseEntity<List<Map<String, Object>>> importCertificates(@RequestParam("file") MultipartFile file) {
         User currentUser = getCurrentUser();
         try {
@@ -163,10 +150,8 @@ public class CertificateController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(null);
         }
     }
-
-
-    //========== METHOD TO VERIFY A CERTIFICATE IN BULK ==========
     @GetMapping("/verify/bulk")
+    // Handles operation.
     public ResponseEntity<?> bulkVerify(@RequestParam("file") MultipartFile file) {
         if (file.isEmpty()) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("File is empty.");
@@ -181,18 +166,14 @@ public class CertificateController {
         }
     }
 
-
-
     @GetMapping("/all")
     @ResponseBody
+    // Handles faculty List.
     public List<Certificate> facultyList() {
         return certificateService.allCertificateLis();
     }
-
-
-
-    //============= METHOD TO DELETE CERTIFICATE BY CERTIFICATE ID =============//
     @DeleteMapping("/delete/{certificateId}")
+    // Deletes Certificate.
     public ResponseEntity<String> deleteCertificate(@PathVariable int certificateId) {
         User currentUser = getCurrentUser();
         if (certificateService.existsByCertificateId(certificateId)) {
@@ -206,7 +187,5 @@ public class CertificateController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Certificate not found.");
         }
     }
-
-
 
 }

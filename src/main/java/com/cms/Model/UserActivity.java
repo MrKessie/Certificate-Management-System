@@ -24,48 +24,58 @@ public class UserActivity {
     @UpdateTimestamp
     private LocalDateTime timestamp;
 
-
+    // Gets User.
     public User getUser() {
         return user;
     }
 
+    // Sets User.
     public void setUser(User user) {
         this.user = user;
     }
 
+    // Gets Action.
     public String getAction() {
         return action;
     }
 
+    // Sets Action.
     public void setAction(String action) {
         this.action = action;
     }
 
+    // Gets Details.
     public String getDetails() {
         return details;
     }
 
+    // Sets Details.
     public void setDetails(String details) {
         this.details = details;
     }
 
+    // Gets Timestamp.
     public LocalDateTime getTimestamp() {
         return timestamp;
     }
 
+    // Sets Timestamp.
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
     }
 
+    // Gets Id.
     public int getId() {
         return id;
     }
 
+    // Sets Id.
     public void setId(int id) {
         this.id = id;
     }
 
     @Override
+    // Handles to String.
     public String toString() {
         return "UserActivity{" +
                 "id=" + id +

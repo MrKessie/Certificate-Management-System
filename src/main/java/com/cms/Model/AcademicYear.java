@@ -27,35 +27,42 @@ public class AcademicYear {
     @UpdateTimestamp
     private LocalDateTime dateEdited;
 
-
+    // Gets Id.
     public int getId() {
         return id;
     }
 
+    // Sets Id.
     public void setId(int id) {
         this.id = id;
     }
 
+    // Gets Academic Year.
     public String getAcademicYear() {
         return academicYear;
     }
 
+    // Sets Academic Year.
     public void setAcademicYear(String academicYear) {
         this.academicYear = academicYear;
     }
 
+    // Gets Date Added.
     public LocalDateTime getDateAdded() {
         return dateAdded;
     }
 
+    // Sets Date Added.
     public void setDateAdded(LocalDateTime dateAdded) {
         this.dateAdded = dateAdded;
     }
 
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }

@@ -1,6 +1,5 @@
 package com.cms.Controller;
 
-
 import com.cms.Model.Faculty;
 import com.cms.Model.User;
 import com.cms.Repository.FacultyRepository;
@@ -34,11 +33,8 @@ public class FacultyController {
 
     @Autowired
     UserActivityService userActivityService;
-
-
-
-    //=============METHOD TO SHOW FACULTY ADD PAGE=============//
     @GetMapping
+    // Handles show Add Faculty Page.
     public String showAddFacultyPage(HttpSession session, Model model) {
         model.addAttribute("faculties", facultyService.allFacultyList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -46,17 +42,14 @@ public class FacultyController {
         return "faculty";
     }
 
-
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
-
-
-    //=============METHOD TO ADD FACULTY=============//
     @PostMapping("/add")
+    // Adds Faculty.
     public ResponseEntity<String> addFaculty(@RequestParam int facultyId, @RequestParam String facultyName) {
         User currentUser = getCurrentUser();
         try {
@@ -82,24 +75,18 @@ public class FacultyController {
         }
     }
 
-
-
     @PostMapping("/checkFacultyExists")
+    // Handles check Faculty Exists.
     public ResponseEntity<Map<String, Boolean>> checkFacultyExists(@RequestBody Map<String, String> request) {
         int facultyId = Integer.parseInt(request.get("facultyId"));
         String facultyName = request.get("facultyName");
 
         Optional<Faculty> existingFaculty = facultyRepository.findByFacultyIdOrFacultyName(facultyId, facultyName);
-
-        // Return JSON with "exists" key set to true if the faculty exists, false otherwise
         Map<String, Boolean> response = Map.of("exists", existingFaculty.isPresent());
         return ResponseEntity.ok(response);
     }
-
-
-
-    //=============METHOD TO IMPORT  FACULTY=============//
     @PostMapping("/import-faculties")
+    // Handles operation.
     public ResponseEntity<?> importFaculties(@RequestParam("file") MultipartFile file) throws IOException {
         User currentUser = getCurrentUser();
         Map<String, Object> response = new HashMap<>();
@@ -125,20 +112,14 @@ public class FacultyController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
-
-
-
-    //=============METHOD TO SHOW ALL FACULTIES=============//
     @GetMapping("/all")
     @ResponseBody
+    // Handles faculty List.
     public List<Faculty> facultyList() {
         return facultyService.allFacultyList();
     }
-
-
-
-    //=============METHOD TO DELETE ALL FACULTY BY ID=============//
     @DeleteMapping("/delete/{facultyId}")
+    // Deletes Faculty.
     public ResponseEntity<String> deleteFaculty(@PathVariable int facultyId) {
         User currentUser = getCurrentUser();
         if (facultyService.existByFacultyId(facultyId)) {
@@ -153,13 +134,11 @@ public class FacultyController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Faculty not found.");
         }
     }
-
-    //=============METHOD TO GET ALL FACULTIES=============//
     @GetMapping("/all/faculties")
     @ResponseBody
+    // Gets Faculties.
     public List<Faculty> getFaculties() {
         List<Faculty> faculties = facultyService.allFacultyList();
-        // Create a new list of simplified faculty objects with only id and name
         List<Faculty> newFaculties = new ArrayList<>();
         for (Faculty faculty : faculties) {
             Faculty simplifiedFaculty = new Faculty();
@@ -170,8 +149,8 @@ public class FacultyController {
         return newFaculties;
     }
 
-
     @PutMapping("/update")
+    // Updates Faculty.
     public ResponseEntity<?> updateFaculty(@RequestBody Faculty faculty) {
         User currentUser = getCurrentUser();
         try {

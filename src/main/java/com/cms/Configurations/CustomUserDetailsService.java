@@ -18,6 +18,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     UserRepository userRepository;
 
     @Override
+    // Handles load User By Username.
     public UserDetails loadUserByUsername(String userId) throws UsernameNotFoundException {
         int id;
         try {
@@ -38,6 +39,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         );
     }
 
+    // Gets User By User Id.
     public User getUserByUserId(int userId) {
         return userRepository.findByUserId(userId);
     }

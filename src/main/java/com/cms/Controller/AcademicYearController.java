@@ -36,10 +36,8 @@ public class AcademicYearController {
 
     @Autowired
     UserActivityService userActivityService;
-
-
-    //=============METHOD TO SHOW ACADEMIC YEAR ADD PAGE=============//
     @GetMapping
+    // Handles show Add Academic Year Page.
     public String showAddAcademicYearPage(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -47,14 +45,14 @@ public class AcademicYearController {
         return "academic-year";
     }
 
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
-    //=============METHOD TO ADD ACADEMIC YEARS=============//
     @PostMapping("/add")
+    // Adds Academic Year.
     public ResponseEntity<String> addAcademicYear(@RequestParam String academicYear, Model model) {
         User currentUser = getCurrentUser();
 
@@ -63,7 +61,6 @@ public class AcademicYearController {
                     "Attempted to add existing academic year: " + academicYear);
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Academic Year already exists.");
         }
-
         AcademicYear addAcademicYear = academicYearService.addAcademicYear(academicYear);
 
         if (addAcademicYear == null) {
@@ -76,10 +73,8 @@ public class AcademicYearController {
                 "Added new academic year: " + academicYear);
         return ResponseEntity.ok("Academic Year added successfully!");
     }
-
-
-    //=============METHOD TO IMPORT  DEPARTMENT=============//
     @PostMapping("/import-academic-years")
+    // Handles operation.
     public ResponseEntity<?> importAcademicYears(@RequestParam("file") MultipartFile file) throws IOException {
         User currentUser = getCurrentUser();
         Map<String, Object> response = new HashMap<>();
@@ -106,18 +101,15 @@ public class AcademicYearController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
-
-
-
-    //=============METHOD TO SHOW ALL ACADEMIC YEARS=============//
     @GetMapping("/all")
     @ResponseBody
+    // Handles academic Year List.
     public List<AcademicYear> academicYearList() {
         return academicYearService.academicYearList();
     }
 
-
     @DeleteMapping("/delete/{academicYearId}")
+    // Deletes Academic Year.
     public ResponseEntity<String> deleteAcademicYear(@PathVariable int academicYearId) {
         User currentUser = getCurrentUser();
         if (academicYearService.existByAcademicYearId(academicYearId)) {
@@ -131,13 +123,11 @@ public class AcademicYearController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Academic Year not found.");
         }
     }
-
-    //=============METHOD TO GET ACADEMIC YEAR=============//
     @GetMapping("/all/academic-years")
     @ResponseBody
+    // Gets Academic Year.
     public List<AcademicYear> getAcademicYear() {
         List<AcademicYear> academicYears = academicYearService.academicYearList();
-        // Create a new list of simplified faculty objects with only id and name
         List<AcademicYear> newAcademicYear = new ArrayList<>();
         for (AcademicYear academicYear : academicYears) {
             AcademicYear simplifiedAcademicyear = new AcademicYear();
@@ -147,17 +137,15 @@ public class AcademicYearController {
         }
         return newAcademicYear;
     }
-
-    //=============METHOD TO GET ACADEMIC YEAR BY ID=============//
     @GetMapping("/{id}")
+    // Gets Academic Year By Id.
     public ResponseEntity<AcademicYear> getAcademicYearById(@PathVariable int id, Model model) {
         Optional<AcademicYear> academicYear = academicYearService.getAcademicYearById(id);
         model.addAttribute("academicYear", academicYear);
         return academicYear.map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
     }
-
-    //=============METHOD TO UPDATE ACADEMIC YEAR BY ID=============//
     @PutMapping("/update")
+    // Updates Academic Year.
     public ResponseEntity<?> updateAcademicYear(@RequestBody AcademicYear academicYear) {
         User currentUser = getCurrentUser();
         try {
@@ -178,8 +166,5 @@ public class AcademicYearController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(response);
         }
     }
-
-
-
 
 }

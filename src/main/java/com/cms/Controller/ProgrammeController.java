@@ -38,15 +38,8 @@ public class ProgrammeController {
     @Autowired
     UserActivityService userActivityService;
 
-//    @GetMapping("/programme-all")
-//    public String showProgrammeAllPage(HttpSession session, Model model) {
-//        model.addAttribute("programmes", programmeService.allProgrammes());
-//        User loggedInUser = (User) session.getAttribute("loggedInUser");
-//        model.addAttribute("loggedInUser", loggedInUser);
-//        return "programme-all";
-//    }
-
     @GetMapping
+    // Handles show Programme Add Page.
     public String showProgrammeAddPage(HttpSession session, Model model) {
         model.addAttribute("programmes", programmeService.allProgrammes());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -54,19 +47,12 @@ public class ProgrammeController {
         return "programme";
     }
 
-//    @GetMapping("/programme-edit")
-//    public String showProgrammeEditPage(HttpSession session, Model model) {
-//        User loggedInUser = (User) session.getAttribute("loggedInUser");
-//        model.addAttribute("loggedInUser", loggedInUser);
-//        return "programme-edit";
-//    }
-
+    // Gets Current User.
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
         return userService.findById(Integer.parseInt(username));
     }
-
 
     @PostMapping("/add")
     public ResponseEntity<String> addProgramme(@RequestParam int programmeId, @RequestParam String programmeName,
@@ -93,11 +79,13 @@ public class ProgrammeController {
 
     @GetMapping("/all")
     @ResponseBody
+    // Handles programme List.
     public List<Programme> programmeList(Model model) {
         return programmeService.allProgrammes();
     }
 
     @DeleteMapping("/delete/{programmeId}")
+    // Deletes Department.
     public ResponseEntity<String> deleteDepartment(@PathVariable int programmeId) {
         User currentUser = getCurrentUser();
         if (programmeService.existsByProgrammeId(programmeId)) {
@@ -112,9 +100,8 @@ public class ProgrammeController {
         }
     }
 
-
-    //=============METHOD TO IMPORT  DEPARTMENT=============//
     @PostMapping("/import-programmes")
+    // Handles operation.
     public ResponseEntity<?> importProgrammes(@RequestParam("file") MultipartFile file) throws IOException {
         User currentUser = getCurrentUser();
         Map<String, Object> response = new HashMap<>();
@@ -141,11 +128,13 @@ public class ProgrammeController {
         }
     }
 
+    // Gets Faculty Name.
     public String getFacultyName(int facultyId) {
         Optional<Faculty> facultyOptional = facultyService.getFacultyById(facultyId);
         return facultyOptional.map(Faculty::getFacultyName).orElse("Unknown");
     }
 
+    // Gets Department Name.
     public String getDepartmentName(int departmentId) {
         Optional<Department> departmentOptional = departmentService.getDepartmentById(departmentId);
         return departmentOptional.map(Department::getDepartmentName).orElse("Unknown");
@@ -153,9 +142,9 @@ public class ProgrammeController {
 
     @GetMapping("/all/programmes")
     @ResponseBody
+    // Gets Programme.
     public List<Programme> getProgramme() {
         List<Programme> programmes = programmeService.allProgrammes();
-        // Create a new list of simplified faculty objects with only id and name
         List<Programme> newProgramme = new ArrayList<>();
         for (Programme programme : programmes) {
             Programme simplifiedProgramme = new Programme();
@@ -166,8 +155,8 @@ public class ProgrammeController {
         return newProgramme;
     }
 
-
     @PutMapping("/update")
+    // Updates Programme.
     public ResponseEntity<?> updateProgramme(@RequestBody Programme programme) {
         User currentUser = getCurrentUser();
         try {

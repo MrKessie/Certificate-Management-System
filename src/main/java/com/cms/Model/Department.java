@@ -32,50 +32,61 @@ public class Department {
     @UpdateTimestamp
     private LocalDateTime dateEdited;
 
-
+    // Handles Department.
     public Department() {
     }
 
+    // Handles Department.
     public Department(int departmentId) {
         this.departmentId = departmentId;
     }
 
+    // Gets Department Id.
     public int getDepartmentId() {
         return departmentId;
     }
 
+    // Sets Department Id.
     public void setDepartmentId(int departmentId) {
         this.departmentId = departmentId;
     }
 
+    // Gets Department Name.
     public String getDepartmentName() {
         return departmentName;
     }
 
+    // Sets Department Name.
     public void setDepartmentName(String departmentName) {
         this.departmentName = departmentName;
     }
 
+    // Gets Faculty.
     public Faculty getFaculty() {
         return faculty;
     }
 
+    // Sets Faculty.
     public void setFaculty(Faculty facultyId) {
         this.faculty = facultyId;
     }
 
+    // Gets Date Added.
     public LocalDateTime getDateAdded() {
         return dateAdded;
     }
 
+    // Sets Date Added.
     public void setDateAdded(LocalDateTime dateAdded) {
         this.dateAdded = dateAdded;
     }
 
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }

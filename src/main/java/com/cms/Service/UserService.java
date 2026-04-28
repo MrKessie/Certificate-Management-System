@@ -18,8 +18,7 @@ public class UserService {
 
     @Autowired
     PasswordEncoder passwordEncoder;
-
-    //Method to add user
+    // Adds User.
     public User addUser(int userId, String fullName, String username, Genders gender, Roles role, String password) {
         if (userRepository.existsByUserId(userId)) {
             return null;
@@ -37,12 +36,12 @@ public class UserService {
         user.setDateEdited(LocalDateTime.now());
         return userRepository.save(user);
     }
-
-
+    // Handles users List.
     public List<User> usersList(){
         return userRepository.findAll();
     }
 
+    // Deletes User.
     public boolean deleteUser(int userId) {
         if (userRepository.existsByUserId(userId)) {
             userRepository.deleteById(userId);
@@ -51,15 +50,16 @@ public class UserService {
         return false;
     }
 
+    // Finds By Id.
     public User findById(int userId) {
         return userRepository.findById(userId);
     }
-
-
+    // Handles user Exist By User Id.
     public boolean userExistByUserId(int userId) {
         return userRepository.existsById(userId);
     }
 
+    // Returns total Users.
     public long totalUsers() {
         return userRepository.count();
     }

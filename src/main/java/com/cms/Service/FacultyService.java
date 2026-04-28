@@ -1,8 +1,6 @@
 package com.cms.Service;
 
-import com.cms.Model.Department;
 import com.cms.Model.Faculty;
-import com.cms.Model.User;
 import com.cms.Repository.FacultyRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.poi.ss.usermodel.*;
@@ -27,12 +25,10 @@ public class FacultyService {
 
     @Autowired
     UserService userService;
-
-    //=============METHOD TO ADD FACULTY=============//
+    // Adds Faculty.
     public Faculty addFaculty(int facultyId, String facultyName) {
-//            User user = userService.findById(userId);
-            if (facultyRepository.existsByFacultyId(facultyId)) {
-                return null;
+        if (facultyRepository.existsByFacultyId(facultyId)) {
+            return null;
             }
 
         Faculty faculty = new Faculty();
@@ -45,9 +41,7 @@ public class FacultyService {
 
         return faculty;
     }
-
-
-    //=============METHOD TO PARSE EXCEL FILE=============//
+    // Imports Excel File.
     public List<Faculty> importExcelFile(MultipartFile file) throws IOException {
         List<Faculty> faculties = new ArrayList<>();
 
@@ -60,7 +54,6 @@ public class FacultyService {
                 Row row = rowIterator.next();
 
                 if (row.getRowNum() == 0) {
-                    // Skip the header row
                     continue;
                 }
 
@@ -73,8 +66,7 @@ public class FacultyService {
         }
         return faculties;
     }
-
-    //=============METHOD TO IMPORT ACADEMIC YEAR FROM EXCEL FILE=============//
+    // Imports Faculty.
     public FacultyImportResult importFaculty(MultipartFile file) throws IOException {
         List<Faculty> faculties = importExcelFile(file);
         List<Faculty> addedFaculties = new ArrayList<>();
@@ -96,19 +88,15 @@ public class FacultyService {
 
         return new FacultyImportResult(addedFaculties, notAddedFaculties);
     }
-
-
-    //=============METHOD TO LIST ALL FACULTIES=============//
+    // Handles all Faculty List.
     public List<Faculty> allFacultyList() {
         return facultyRepository.findAll();
     }
-
-
-    //=============METHOD TO DELETE FACULTY=============//
+    // Checks exist By Faculty Id.
     public boolean existByFacultyId(int facultyId) {
         return facultyRepository.existsByFacultyId(facultyId);
     }
-
+    // Deletes Faculty.
     public boolean deleteFaculty(int id) {
         if (facultyRepository.existsById(id)) {
             facultyRepository.deleteById(id);
@@ -116,30 +104,25 @@ public class FacultyService {
         }
         return false;
     }
-
-    //=============METHOD TO UPDATE FACULTY =============//
+    // Updates Faculty.
     public void updateFaculty(int facultyId, String facultyName) {
         Faculty faculty = facultyRepository.findById(facultyId).orElseThrow(() -> new EntityNotFoundException("Faculty not found"));
         faculty.setFacultyName(facultyName);
         facultyRepository.save(faculty);
     }
-
-    //=============OPTIONAL METHOD TO ADD FACULTY=============//
+    // Gets Faculty By Id.
     public Optional<Faculty> getFacultyById(int facultyId) {
         return facultyRepository.getByFacultyId(facultyId);
     }
-
-
+    // Finds By Id.
     public Faculty findById(int facultyId) {
         return facultyRepository.findByFacultyId(facultyId);
     }
-
-
+    // Returns total Faculties.
     public long totalFaculties() {
         return facultyRepository.count();
     }
-
-
+    // Updates Faculty.
     public Faculty updateFaculty(Faculty faculty) {
         Faculty editedFaculty = facultyRepository.findById(faculty.getFacultyId())
                 .orElseThrow(() -> new RuntimeException("Faculty not found"));

@@ -14,25 +14,20 @@ public class WebConfig implements WebMvcConfigurer {
     private ActivityLogger activityLoggingInterceptor;
 
     @Override
+    // Adds Resource Handlers.
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         registry.addResourceHandler("/static/styles/**", "/static/scripts/**", "/static/images/**")
                 .addResourceLocations("classpath:/static/styles/", "classpath:/static/scripts/", "classpath:/static/images/");
     }
 
-
     @Override
+    // Adds Cors Mappings.
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/certificates/**")
-                .allowedOrigins("http://localhost:8080")  // Allow your application origin
+                .allowedOrigins("http://localhost:8080")  
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .allowCredentials(true);
     }
 
-
-//    @Override
-//    public void addInterceptors(InterceptorRegistry registry) {
-//        registry.addInterceptor(activityLoggingInterceptor)
-//                .excludePathPatterns("/login", "/register", "/error", "/resources/**", "/static/**", "/public/**", "/webjars/**");
-//    }
 }

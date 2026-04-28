@@ -50,86 +50,105 @@ public class Student {
     @CreationTimestamp
     LocalDateTime dateEdited;
 
+    // Handles Student.
     public Student(String studentName, String programmeName, String departmentName, String academicYear) {
     }
 
+    // Handles Student.
     public Student(int studentId) {
         this.studentId = studentId;
     }
 
+    // Handles Student.
     public Student() {
     }
 
-    // getters and setters
-
+    // Gets Student Id.
     public int getStudentId() {
         return studentId;
     }
 
+    // Sets Student Id.
     public void setStudentId(int studentId) {
         this.studentId = studentId;
     }
 
+    // Gets Student Name.
     public String getStudentName() {
         return studentName;
     }
 
+    // Sets Student Name.
     public void setStudentName(String studentName) {
         this.studentName = studentName;
     }
 
+    // Gets Faculty.
     public Faculty getFaculty() {
         return faculty;
     }
 
+    // Sets Faculty.
     public void setFaculty(Faculty faculty) {
         this.faculty = faculty;
     }
 
+    // Gets Department.
     public Department getDepartment() {
         return department;
     }
 
+    // Sets Department.
     public void setDepartment(Department department) {
         this.department = department;
     }
 
+    // Gets Programme.
     public Programme getProgramme() {
         return programme;
     }
 
+    // Sets Programme.
     public void setProgramme(Programme programme) {
         this.programme = programme;
     }
 
+    // Gets Academic Year.
     public AcademicYear getAcademicYear() {
         return academicYear;
     }
 
+    // Sets Academic Year.
     public void setAcademicYear(AcademicYear academicYear) {
         this.academicYear = academicYear;
     }
 
+    // Gets Certificates.
     public List<Certificate> getCertificates() {
         return certificates;
     }
 
+    // Sets Certificates.
     public void setCertificates(List<Certificate> certificates) {
         this.certificates = certificates;
     }
 
+    // Gets Date Added.
     public LocalDateTime getDateAdded() {
         return dateAdded;
     }
 
+    // Sets Date Added.
     public void setDateAdded(LocalDateTime dateAdded) {
         this.dateAdded = dateAdded;
     }
 
+    // Gets Date Edited.
     public LocalDateTime getDateEdited() {
         return dateEdited;
     }
 
+    // Sets Date Edited.
     public void setDateEdited(LocalDateTime dateEdited) {
         this.dateEdited = dateEdited;
     }

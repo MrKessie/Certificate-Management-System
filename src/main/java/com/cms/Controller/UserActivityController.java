@@ -1,6 +1,5 @@
 package com.cms.Controller;
 
-import com.cms.Model.AcademicYear;
 import com.cms.Model.User;
 import com.cms.Model.UserActivity;
 import com.cms.Service.UserActivityService;
@@ -38,6 +37,7 @@ public class UserActivityController {
     UserActivityService userActivityService;
 
     @GetMapping
+    // Handles show Add Academic Year Page.
     public String showAddAcademicYearPage(HttpSession session, Model model) {
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
@@ -47,25 +47,21 @@ public class UserActivityController {
 
     @GetMapping("/all")
     @ResponseBody
+    // Handles user Activity List.
     public List<UserActivity> userActivityList() {
         return userActivityService.userActivityList();
     }
-
 
     @GetMapping("/export-user-activities")
     public ResponseEntity<byte[]> exportUserActivitiesToPDF(
             @RequestParam("fromDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
             @RequestParam("toDate") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate) throws IOException {
-
-        // Fetch activities from the database within the date range
         List<UserActivity> activities = userActivityService.getActivitiesWithinDateRange(fromDate, toDate);
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         PdfWriter writer = new PdfWriter(out);
         PdfDocument pdfDoc = new PdfDocument(writer);
         Document document = new Document(pdfDoc);
-
-        // Add Title
         document.add(new Paragraph("CERTIFICATE MANAGEMENT SYSTEM")
                 .setTextAlignment(TextAlignment.CENTER)
                 .setBold()
@@ -76,33 +72,23 @@ public class UserActivityController {
                 .setBold()
                 .setFontSize(16));
         document.add(new Paragraph("From: " + fromDate + " To: " + toDate).setTextAlignment(TextAlignment.CENTER));
-
-        // Create table with 5 columns
         float[] columnWidths = {1, 1, 2, 3, 2};
         Table table = new Table(UnitValue.createPercentArray(columnWidths));
         table.setWidth(UnitValue.createPercentValue(100));
-
-        // Add table headers
         table.addHeaderCell(new Cell().add(new Paragraph("Activity ID").setBold()));
         table.addHeaderCell(new Cell().add(new Paragraph("User ID").setBold()));
         table.addHeaderCell(new Cell().add(new Paragraph("Action").setBold()));
         table.addHeaderCell(new Cell().add(new Paragraph("Details").setBold()));
         table.addHeaderCell(new Cell().add(new Paragraph("Date/Time").setBold()));
-
-        // Populate table with user activity data
         for (UserActivity activity : activities) {
             table.addCell(new Cell().add(new Paragraph(String.valueOf(activity.getId()))));
-            table.addCell(new Cell().add(new Paragraph(String.valueOf(activity.getUser())))); // Assuming `getUserId()` returns user ID
+            table.addCell(new Cell().add(new Paragraph(String.valueOf(activity.getUser())))); 
             table.addCell(new Cell().add(new Paragraph(activity.getAction())));
             table.addCell(new Cell().add(new Paragraph(activity.getDetails())));
             table.addCell(new Cell().add(new Paragraph(activity.getTimestamp().toString())));
         }
-
-        // Add the table to the document
         document.add(table);
         document.close();
-
-        // Prepare the PDF response
         byte[] pdfBytes = out.toByteArray();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);

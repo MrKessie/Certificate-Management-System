@@ -16,8 +16,4 @@ public class ChangePasswordController {
     @Autowired
     LoginService loginService;
 
-
-
-
-
 }

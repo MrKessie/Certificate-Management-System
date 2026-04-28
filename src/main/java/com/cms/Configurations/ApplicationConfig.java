@@ -8,6 +8,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class ApplicationConfig {
     @Bean
+    // Handles password Encoder.
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }

@@ -1,15 +1,10 @@
 package com.cms.Service;
 
 import com.cms.Model.AcademicYear;
-import com.cms.Model.Department;
-import com.cms.Model.Faculty;
 import com.cms.Repository.AcademicYearRepository;
 import org.apache.poi.ss.usermodel.*;
-import org.hibernate.mapping.Column;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
-
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,8 +20,7 @@ public class AcademicYearService {
 
     @Autowired
     AcademicYearRepository academicYearRepository;
-
-    //=============METHOD TO ADD ACADEMIC YEAR=============//
+    // Adds Academic Year.
     public AcademicYear addAcademicYear(String year) {
         if  (academicYearRepository.existsByAcademicYear(year)) {
             return null;
@@ -36,9 +30,7 @@ public class AcademicYearService {
         academicYearRepository.save(academicYear);
         return academicYear;
     }
-
-
-    //=============METHOD TO PARSE EXCEL FILE=============//
+    // Imports Academic Year.
     public AcademicYearImportResult importAcademicYear(MultipartFile file) throws IOException {
         List<AcademicYear> academicYears = importExcelFile(file);
         List<AcademicYear> addedAcademicYears = new ArrayList<>();
@@ -48,9 +40,6 @@ public class AcademicYearService {
             int academicYearId = academicYear.getId();
             String year = academicYear.getAcademicYear();
 
-//            if (academicYearRepository.existsById(academicYearId)) {
-//                notAddedAcademicYears.put(academicYearId, "Academic ID already exists");
-//            }
             if (academicYearRepository.existsByAcademicYear(year)) {
                 notAddedAcademicYears.put(year, "Academic Year  already exist.");
             } else {
@@ -62,6 +51,7 @@ public class AcademicYearService {
         return new AcademicYearImportResult(addedAcademicYears, notAddedAcademicYears);
     }
 
+    // Imports Excel File.
     public List<AcademicYear> importExcelFile(MultipartFile file) throws IOException {
         List<AcademicYear> academicYears = new ArrayList<>();
         try (InputStream inputStream = file.getInputStream()) {
@@ -71,11 +61,9 @@ public class AcademicYearService {
             while (rowIterator.hasNext()) {
                 Row row = rowIterator.next();
                 if (row.getRowNum() == 0) {
-                    // Skip the header row
-                    continue;
-                }
+                        continue;
+                    }
                 AcademicYear academicYear = new AcademicYear();
-//                academicYear.setId((int) row.getCell(0).getNumericCellValue());
                 academicYear.setAcademicYear(row.getCell(0).getStringCellValue());
 
                 academicYears.add(academicYear);
@@ -83,24 +71,19 @@ public class AcademicYearService {
         }
         return academicYears;
     }
-
+    // Checks exists By Academic Year.
     public boolean existsByAcademicYear(String academicYear) {
         return academicYearRepository.existsByAcademicYear(academicYear);
     }
-
-
+    // Handles academic Year List.
     public List<AcademicYear> academicYearList() {
         return academicYearRepository.findAll();
     }
-
-
-
-
+    // Checks exist By Academic Year Id.
     public boolean existByAcademicYearId(int academicYearId) {
         return academicYearRepository.existsById(academicYearId);
     }
-
-
+    // Deletes Academic Year.
     public boolean deleteAcademicYear(int academicYearId) {
         if (academicYearRepository.existsById(academicYearId)) {
             academicYearRepository.deleteById(academicYearId);
@@ -108,43 +91,34 @@ public class AcademicYearService {
         }
         return false;
     }
-
-    //=============METHOD TO UPDATE ACADEMIC YEAR=============//
-
+    // Updates an item.
     public void update(AcademicYear academicYear) {
         academicYearRepository.save(academicYear);
     }
-
-    //=============OPTIONAL METHOD TO ADD ACADEMIC YEAR=============//
-
+    // Gets Academic Year By Id.
     public Optional<AcademicYear> getAcademicYearById(int academicYearId) {
         return Optional.of(academicYearRepository.getById(academicYearId));
     }
-
-
+    // Finds By Id.
     public AcademicYear findById(int id) {
         return academicYearRepository.findById(id).orElseThrow(() -> new IllegalArgumentException("Invalid academic year ID: " + id));
     }
-
-    //=============METHOD TO UPDATE ACADEMIC YEAR=============//
+    // Updates an item.
     public void update(int id, String updatedAcademicYear) {
         AcademicYear existingAcademicYear = findById(id);
         existingAcademicYear.setAcademicYear(updatedAcademicYear);
-//        existingAcademicYear.setDateAdded(updatedAcademicYear.getDateAdded());
         existingAcademicYear.setDateEdited(LocalDateTime.now());
         academicYearRepository.save(existingAcademicYear);
     }
-
+    // Deletes an item.
     public void delete(int id) {
         academicYearRepository.deleteById(id);
     }
-
-
+    // Returns total Academic Years.
     public long totalAcademicYears() {
         return academicYearRepository.count();
     }
-
-
+    // Updates Academic Year.
     public AcademicYear updateAcademicYear(AcademicYear academicYear) {
         AcademicYear editeAcademicYear = academicYearRepository.findById(academicYear.getId())
                 .orElseThrow(() -> new RuntimeException("Academic Year not found"));

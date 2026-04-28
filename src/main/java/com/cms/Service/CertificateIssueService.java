@@ -1,6 +1,5 @@
 package com.cms.Service;
 
-import com.cms.CertificateVerificationResult;
 import com.cms.Model.*;
 import com.cms.Repository.CertificateIssueRepository;
 import com.cms.Repository.CertificateRepository;
@@ -29,8 +28,7 @@ public class CertificateIssueService {
 
     @Autowired
     StudentRepository studentRepository;
-
-
+    // Handles save Issue Details.
     public CertificateIssue saveIssueDetails(Student studentId, User userId, String collectorName, byte[] signature) {
         if (!studentRepository.existsByStudentId(studentId.getStudentId())) {
             return null;
@@ -48,18 +46,16 @@ public class CertificateIssueService {
 
         return issue;
     }
-
-
+    // Checks issue List.
     public List<CertificateIssue> issueList() {
         return certificateIssueRepository.findAll();
     }
 
-
+    // Checks exists By Issue Id.
     public boolean existsByIssueId(int issueId) {
         return certificateIssueRepository.existsById(issueId);
     }
-
-
+    // Deletes Issue Detail.
     public boolean deleteIssueDetail(int issueId) {
         if (certificateIssueRepository.existsById(issueId)) {
             certificateIssueRepository.deleteById(issueId);
@@ -68,11 +64,11 @@ public class CertificateIssueService {
         return false;
     }
 
+    // Finds By Student Id.
     public Optional<CertificateIssue> findByStudentId(Student studentId) {
         return certificateIssueRepository.findByStudentId(studentId);
     }
-
-
+    // Checks issue Bulk Certificates.
     public List<Map<String, Object>> issueBulkCertificates(MultipartFile file) throws IOException {
         List<Map<String, Object>> results = new ArrayList<>();
 
@@ -80,17 +76,13 @@ public class CertificateIssueService {
             Sheet sheet = workbook.getSheetAt(0);
 
             for (Row row : sheet) {
-//                Cell cell = row.getCell(0);
                 int studentId = (int) row.getCell(0).getNumericCellValue();
                 int userId = (int) row.getCell(1).getNumericCellValue();
                 String collectorName = row.getCell(2).getStringCellValue();
-
-                // Find the Student entity first
                 Optional<Student> student = studentRepository.findById(studentId);
                 Map<String, Object> response = new HashMap<>();
 
                 if (student.isPresent()) {
-                    // Now use the Student entity to find the certificate
                     Optional<Certificate> certificate = certificateRepository.findByStudentId(student.get());
 
                     if (certificate.isPresent()) {
@@ -103,7 +95,7 @@ public class CertificateIssueService {
                         response.put("classHonours", certificate.get().getGraduateClass());
 
                         String relativePath = certificate.get().getCertificatePath();
-                        String baseUrl = "http://localhost/"; // Adjust as necessary
+                        String baseUrl = "http://localhost/"; 
                         String fullUrl = baseUrl + relativePath;
                         response.put("viewLink", fullUrl);
 
@@ -115,7 +107,6 @@ public class CertificateIssueService {
                         } else {
                             throw new RuntimeException("User not found");
                         }
-//                        certificateIssue.setUserId(userRepository.findById(userId).orElseThrow());
                         certificateIssue.setStudentId(student.get());
                         certificateIssue.setCollectorName(collectorName);
                         certificateIssue.setSignature(certificateIssue.getSignature());
@@ -140,6 +131,7 @@ public class CertificateIssueService {
         return results;
     }
 
+    // Returns total Certificates Issued.
     public long totalCertificatesIssued() {
         return certificateIssueRepository.count();
     }

@@ -18,7 +18,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.*;
 
-
 @Controller
 @RequestMapping("/certificate-verify")
 public class CertificateVerifyController {
@@ -35,6 +34,7 @@ public class CertificateVerifyController {
     UserActivityService userActivityService;
 
     @GetMapping
+    // Handles show Certificate Verify Form.
     public String showCertificateVerifyForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateVerifyService.verifyList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -42,8 +42,8 @@ public class CertificateVerifyController {
         return "certificate-verify";
     }
 
-
     @GetMapping("/all-verified")
+    // Handles show Certificate All Form.
     public String showCertificateAllForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateVerifyService.verifyList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -52,6 +52,7 @@ public class CertificateVerifyController {
     }
 
     @GetMapping("/client-certificate-verify")
+    // Handles show Client Certificate Verify Form.
     public String showClientCertificateVerifyForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateVerifyService.verifyList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
@@ -60,13 +61,13 @@ public class CertificateVerifyController {
     }
 
     @GetMapping("/client-all-verified")
+    // Handles show Client Certificate All Form.
     public String showClientCertificateAllForm(HttpSession session, Model model) {
         model.addAttribute("certificates", certificateVerifyService.verifyList());
         User loggedInUser = (User) session.getAttribute("loggedInUser");
         model.addAttribute("loggedInUser", loggedInUser);
         return "client-certificate-verify-all";
     }
-
 
     @PostMapping("/student/{studentId}")
     public ResponseEntity<Map<String, Object>> getCertificate(@PathVariable Student studentId, @RequestParam("employer") String  employer,
@@ -88,7 +89,6 @@ public class CertificateVerifyController {
         Map<String, Object> response = new HashMap<>();
 
         if (certificate.isPresent()) {
-            // Convert base64 signature to byte array
             byte[] signatureBytes = Base64.getDecoder().decode(signatureBase64);
 
             CertificateVerify verificationDetails = certificateVerifyService.saveVerificationDetails(studentId, currentUser, employer, organization, signatureBytes);
@@ -97,7 +97,6 @@ public class CertificateVerifyController {
                 response.put("success", true);
                 response.put("message", "Certificate verified successfully");
                 response.put("verificationId", verificationDetails.getVerificationId());
-//                response.put("studentId", certificate.get().getStudentId());
                 response.put("name", certificate.get().getStudentName());
                 response.put("programme", certificate.get().getProgramme());
                 response.put("department", certificate.get().getDepartment());
@@ -124,27 +123,27 @@ public class CertificateVerifyController {
         return ResponseEntity.ok(response);
     }
 
-
     @PostMapping("/bulk")
+    // Handles operation.
     public ResponseEntity<List<Map<String, Object>>> verifyBulkCertificates(@RequestParam("file") MultipartFile file) {
         try {
             List<Map<String, Object>> results = certificateVerifyService.verifyBulkCertificates(file);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
-            e.printStackTrace(); // Log the error
+            e.printStackTrace(); 
             return ResponseEntity.badRequest().body(null);
         }
     }
 
-
     @GetMapping("/all")
     @ResponseBody
+    // Handles Certificate Verify List.
     public List<CertificateVerify> CertificateVerifyList() {
         return certificateVerifyService.verifyList();
     }
 
-
     @DeleteMapping("/delete/{verificationId}")
+    // Deletes Verification Details.
     public ResponseEntity<String> deleteVerificationDetails(@PathVariable int verificationId) {
         if (certificateVerifyService.existsByVerificationId(verificationId)) {
             certificateVerifyService.deleteVerification(verificationId);
