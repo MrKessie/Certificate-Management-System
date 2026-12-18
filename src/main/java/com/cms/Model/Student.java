@@ -36,6 +36,13 @@ public class Student {
             foreignKeyDefinition = "FOREIGN KEY (academic_year_id) REFERENCES academic_year(id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private AcademicYear academicYear;
 
+    /** Optional contact details, used to tell the student when their certificate is ready. */
+    @Column(length = 120)
+    private String email;
+
+    @Column(length = 30)
+    private String phone;
+
     @OneToMany(mappedBy = "studentId", cascade = CascadeType.ALL, orphanRemoval = true,  fetch = FetchType.EAGER)
     @JsonIgnore
     private List<Certificate> certificates;
@@ -108,6 +115,22 @@ public class Student {
 
     public void setAcademicYear(AcademicYear academicYear) {
         this.academicYear = academicYear;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public List<Certificate> getCertificates() {

@@ -1,5 +1,7 @@
 package com.cms.Controller;
 
+import com.cms.Enum.CertificateStatus;
+import com.cms.Repository.StudentRepository;
 import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.*;
 import com.cms.Service.*;
@@ -58,6 +60,27 @@ public class CertificateController {
 
     @Autowired
     FileStorageService fileStorageService;
+
+    @Autowired
+    CertificateStatusService certificateStatusService;
+
+    @Autowired
+    CertificateStampService certificateStampService;
+
+    @Autowired
+    QrCodeService qrCodeService;
+
+    @Autowired
+    PublicLinks publicLinks;
+
+    @Autowired
+    BulkCertificateUploadService bulkCertificateUploadService;
+
+    @Autowired
+    StudentProfileService studentProfileService;
+
+    @Autowired
+    StudentRepository studentRepository;
 
 
 
@@ -199,6 +222,99 @@ public class CertificateController {
     }
 
 
+
+    //========== PRINT COPY: the PDF with a verification QR code and code in the corner ==========
+    @GetMapping("/print/{certificateId}")
+    public ResponseEntity<byte[]> printCopy(@PathVariable int certificateId) throws IOException {
+        Optional<Certificate> certificate = certificateService.findById(certificateId);
+        Optional<Path> file = certificate.flatMap(c -> fileStorageService.resolveCertificate(c.getCertificatePath()));
+        if (file.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        byte[] pdf = certificateStampService.stamp(file.get(), certificate.get());
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"certificate-" + certificateId + "-print.pdf\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(pdf);
+    }
+
+    //========== QR CODE that opens the public verification page ==========
+    @GetMapping("/qr/{certificateId}")
+    public ResponseEntity<byte[]> qrCode(@PathVariable int certificateId) {
+        return certificateService.findById(certificateId)
+                .map(c -> ResponseEntity.ok().contentType(MediaType.IMAGE_PNG)
+                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"certificate-" + certificateId + "-qr.png\"")
+                        .body(qrCodeService.png(publicLinks.verifyPage(c.getVerificationCode()), 360)))
+                .orElse(ResponseEntity.notFound().build());
+    }
+
+    //========== STATUS: requested, printed, signed, ready for collection, collected ==========
+    @PostMapping("/status/{certificateId}")
+    public ResponseEntity<Map<String, Object>> changeStatus(@PathVariable int certificateId, @RequestParam CertificateStatus status,
+                                                            @RequestParam(required = false) String note) {
+        Optional<Certificate> certificate = certificateService.findById(certificateId);
+        if (certificate.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Certificate not found."));
+        }
+        User currentUser = getCurrentUser();
+        boolean changed = certificateStatusService.changeStatus(certificate.get(), status, currentUser, note);
+        if (!changed) {
+            return ResponseEntity.ok(Map.of("changed", false, "message", "The certificate already has that status."));
+        }
+        userActivityService.logActivity(currentUser, "CHANGE_CERTIFICATE_STATUS",
+                "Certificate " + certificateId + " is now " + status.getLabel());
+        String message = "Status changed to " + status.getLabel() + "."
+                + (status == CertificateStatus.READY ? " The student is being told by email and SMS where possible." : "");
+        return ResponseEntity.ok(Map.of("changed", true, "message", message));
+    }
+
+    //========== MANY CERTIFICATES AT ONCE: a zip of PDFs named by student ID ==========
+    @PostMapping("/bulk-upload")
+    public ResponseEntity<?> bulkUpload(@RequestParam("file") MultipartFile file,
+                                        @RequestParam(defaultValue = "false") boolean replaceExisting) {
+        if (file.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("message", "No file was uploaded."));
+        }
+        try {
+            return ResponseEntity.ok(bulkCertificateUploadService.upload(file.getInputStream(), replaceExisting, getCurrentUser()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("message", e.getMessage()));
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(Map.of("message", "Could not read the zip file."));
+        }
+    }
+
+    //========== STUDENT PROFILE: everything about one student ==========
+    @GetMapping("/student-profile/{studentId}")
+    public ResponseEntity<Map<String, Object>> studentProfile(@PathVariable int studentId) {
+        return studentProfileService.profile(studentId)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "No student with ID " + studentId + ".")));
+    }
+
+    @PostMapping("/student-contact/{studentId}")
+    public ResponseEntity<Map<String, String>> updateStudentContact(@PathVariable int studentId,
+                                                                    @RequestParam(required = false) String email,
+                                                                    @RequestParam(required = false) String phone) {
+        Student student = studentRepository.findByStudentId(studentId);
+        if (student == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "Student not found."));
+        }
+        String cleanEmail = email == null ? "" : email.trim();
+        String cleanPhone = phone == null ? "" : phone.trim();
+        if (!cleanEmail.isEmpty() && (cleanEmail.length() > 120 || !cleanEmail.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"))) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Please enter a valid email address."));
+        }
+        if (!cleanPhone.isEmpty() && (cleanPhone.length() > 30 || SmsService.cleanNumber(cleanPhone) == null)) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Please enter a valid phone number."));
+        }
+        student.setEmail(cleanEmail.isEmpty() ? null : cleanEmail);
+        student.setPhone(cleanPhone.isEmpty() ? null : cleanPhone);
+        studentRepository.save(student);
+        userActivityService.logActivity(getCurrentUser(), "UPDATE_STUDENT_CONTACT", "Updated contact details of student " + studentId);
+        return ResponseEntity.ok(Map.of("message", "Contact details saved."));
+    }
 
     //============= METHOD TO DELETE CERTIFICATE BY CERTIFICATE ID =============//
     @DeleteMapping("/delete/{certificateId}")

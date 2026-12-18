@@ -3,6 +3,8 @@ package com.cms.Service;
 import com.cms.Model.*;
 import com.cms.Repository.*;
 import jakarta.transaction.Transactional;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.DataFormatter;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
@@ -36,7 +38,7 @@ public class StudentService {
 
     // Add new programme, update programme details, delete programme, etc.
     public Student addStudent(int studentId, String studentName, Faculty faculty, Department department, Programme programme,
-                              AcademicYear academicYear) {
+                              AcademicYear academicYear, String email, String phone) {
         if (studentRepository.existsByStudentId(studentId)) {
             return null;
         }
@@ -48,6 +50,8 @@ public class StudentService {
         student.setDepartment(department);
         student.setProgramme(programme);
         student.setAcademicYear(academicYear);
+        student.setEmail(email == null || email.isBlank() ? null : email.trim());
+        student.setPhone(phone == null || phone.isBlank() ? null : phone.trim());
         department.setDateAdded(LocalDateTime.now());
         department.setDateEdited(LocalDateTime.now());
 
@@ -116,6 +120,18 @@ public class StudentService {
         return new StudentImportResult(addedStudents, notAddedStudents);
     }
 
+    /** Text of an optional cell (numbers such as phone numbers are read without a decimal point), or null. */
+    private static String optionalText(Cell cell, int maxLength) {
+        if (cell == null) {
+            return null;
+        }
+        String text = new DataFormatter().formatCellValue(cell).trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        return text.length() > maxLength ? text.substring(0, maxLength) : text;
+    }
+
     public List<Student> importExcelFile(MultipartFile file) throws IOException {
         List<Student> students = new ArrayList<>();
         try (InputStream inputStream = file.getInputStream()) {
@@ -148,6 +164,10 @@ public class StudentService {
                 int programmeId = (int) row.getCell(5).getNumericCellValue();
                 Optional<Programme> programmeOptional = programmeRepository.findById(programmeId);
                 programmeOptional.ifPresent(student::setProgramme);
+
+                // Optional contact details: G email, H phone
+                student.setEmail(optionalText(row.getCell(6), 120));
+                student.setPhone(optionalText(row.getCell(7), 30));
 
                 students.add(student);
             }

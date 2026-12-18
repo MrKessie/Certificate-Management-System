@@ -27,6 +27,15 @@ import org.springframework.http.MediaType;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
 
+import com.cms.Model.User;
+import com.cms.Service.LoginAttemptService;
+import com.cms.Service.UserService;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.authentication.LockedException;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+
 import java.io.IOException;
 
 @Configuration
@@ -41,6 +50,22 @@ public class SecurityConfiguration {
 
     @Autowired
     PasswordEncoder passwordEncoder;
+
+    @Autowired
+    LoginAttemptService loginAttemptService;
+
+    @Autowired
+    UserService userService;
+
+    /** Session attribute holding a sign-in that still needs its two-factor code (see AccountController). */
+    public static final String PENDING_2FA = "cms.pending2fa";
+
+    /** Session attribute set while the signed-in user must change their password before doing anything else. */
+    public static final String MUST_CHANGE_PASSWORD = "cms.mustChangePassword";
+
+    /** Page URLs of the React app: they return only the app shell, so anyone may load them. */
+    private static final String[] PAGE_URLS = {"/admin", "/admin/**", "/client", "/client/**",
+            "/verify", "/verify/**", "/forgot-password", "/reset-password", "/change-password"};
 
 
     @Bean
@@ -61,7 +86,13 @@ public class SecurityConfiguration {
                         // Page URLs of the React app. They return only the app shell (no data), so anyone may load
                         // them: the app sends signed-out visitors to the sign-in page (and back afterwards) and
                         // users to their own dashboard. The data behind every page is protected by the rules below.
-                        .requestMatchers(HttpMethod.GET, "/admin", "/admin/**", "/client", "/client/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, PAGE_URLS).permitAll()
+                        // Public certificate verification (rate-limited in the controller)
+                        .requestMatchers(HttpMethod.GET, "/public/**").permitAll()
+                        // Signed-out account actions: forgotten password, reset link, two-factor code
+                        .requestMatchers(HttpMethod.POST, "/account/forgot-password", "/account/reset-password",
+                                "/account/2fa/verify").permitAll()
+                        .requestMatchers("/account/**").authenticated()
 
                         // Read-only setup lists that fill the dropdowns on the certificate pages
                         .requestMatchers(HttpMethod.GET,
@@ -72,7 +103,7 @@ public class SecurityConfiguration {
 
                         // Admin only: user management, setup data, activity logs and every delete or edit
                         .requestMatchers("/register/**", "/certificate-management-system/**").hasRole(ADMIN)
-                        .requestMatchers("/user-activity/**").hasRole(ADMIN)
+                        .requestMatchers("/user-activity/**", "/reports/**", "/backups/**").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.DELETE, "/**").hasRole(ADMIN)
                         .requestMatchers(HttpMethod.PUT, "/**").hasRole(ADMIN)
 
@@ -86,6 +117,8 @@ public class SecurityConfiguration {
                 )
                 // Certificate PDFs are printed through a hidden frame on the same site
                 .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
+                // Until a user with a temporary password has chosen their own, only account pages work
+                .addFilterAfter(new MustChangePasswordFilter(), AnonymousAuthenticationFilter.class)
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(csrfHandler)
@@ -145,23 +178,67 @@ public class SecurityConfiguration {
                     return;
                 }
 
-                if (AJAX.matches(request)) {
-                    writeJson(response, HttpStatus.OK, "{\"redirect\":\"" + target + "\"}");
-                } else {
-                    response.sendRedirect(target);
+                loginAttemptService.recordSuccess(authentication.getName());
+                User user = userService.findById(Integer.parseInt(authentication.getName()));
+
+                if (user != null && user.isTwoFactorEnabled()) {
+                    // The password was right, but the sign-in is not finished until the code is entered:
+                    // take the authentication out of the session again and keep it aside for /account/2fa/verify.
+                    SecurityContextHolder.clearContext();
+                    new HttpSessionSecurityContextRepository()
+                            .saveContext(SecurityContextHolder.createEmptyContext(), request, response);
+                    HttpSession session = request.getSession();
+                    session.setAttribute(PENDING_2FA, new PendingTwoFactor(authentication, target));
+                    if (AJAX.matches(request)) {
+                        writeJson(response, HttpStatus.OK, "{\"twoFactor\":true}");
+                    } else {
+                        response.sendRedirect("/login?2fa");
+                    }
+                    return;
                 }
+                finishSignIn(request, response, user, target);
             }
         };
     }
 
+    /** Last step of a sign-in: note a pending password change and tell the browser where to go. */
+    public static void finishSignIn(HttpServletRequest request, HttpServletResponse response, User user, String target)
+            throws IOException {
+        if (user != null && user.isMustChangePassword()) {
+            request.getSession().setAttribute(MUST_CHANGE_PASSWORD, Boolean.TRUE);
+            target = "/change-password";
+        }
+        if (AJAX.matches(request)) {
+            writeJson(response, HttpStatus.OK, "{\"redirect\":\"" + target + "\"}");
+        } else {
+            response.sendRedirect(target);
+        }
+    }
+
+    /** A sign-in waiting for its two-factor code. */
+    public record PendingTwoFactor(Authentication authentication, String target) implements java.io.Serializable {
+    }
+
     private AuthenticationFailureHandler loginFailureHandler() {
         return (request, response, exception) -> {
+            String userId = request.getParameter("userId");
+            String message = "Invalid user ID or password.";
+            if (exception instanceof LockedException) {
+                message = lockedMessage(loginAttemptService.minutesLocked(userId));
+            } else if (loginAttemptService.recordFailure(userId)) {
+                message = lockedMessage(loginAttemptService.getLockDuration().toMinutes());
+            }
             if (AJAX.matches(request)) {
-                writeJson(response, HttpStatus.UNAUTHORIZED, "{\"message\":\"Invalid user ID or password.\"}");
+                writeJson(response, HttpStatus.UNAUTHORIZED, "{\"message\":\"" + message + "\"}");
             } else {
                 response.sendRedirect("/login?error=true");
             }
         };
+    }
+
+    private static String lockedMessage(long minutes) {
+        return "This account is locked after too many failed sign-ins. Try again in " + minutes
+                + (minutes == 1 ? " minute" : " minutes") + ", or ask an administrator to unlock it.";
     }
 
     private LogoutSuccessHandler logoutSuccessHandler() {
@@ -174,7 +251,7 @@ public class SecurityConfiguration {
         };
     }
 
-    private static void writeJson(HttpServletResponse response, HttpStatus status, String json) throws IOException {
+    static void writeJson(HttpServletResponse response, HttpStatus status, String json) throws IOException {
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.getWriter().write(json);

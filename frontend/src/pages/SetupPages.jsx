@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import EntityPage from '../components/EntityPage';
 import { api } from '../api/endpoints';
 import { formatDate } from '../utils';
@@ -161,7 +162,7 @@ const students = {
   addUrl: api.student.add,
   importUrl: api.student.import,
   importNotAddedKey: 'notAddedStudents',
-  importHint: 'Columns: A student ID, B name, C academic year ID, D faculty ID, E department ID, F programme ID. The first row is a header and is skipped.',
+  importHint: 'Columns: A student ID, B name, C academic year ID, D faculty ID, E department ID, F programme ID, and optionally G email, H phone. The first row is a header and is skipped.',
   removeUrl: api.student.remove,
   idOf: (r) => r.studentId,
   labelOf: (r) => r.studentName,
@@ -173,9 +174,14 @@ const students = {
     { name: 'faculty', label: 'Faculty', type: 'select', options: facultyOptions, resets: ['department', 'programme'] },
     { name: 'department', label: 'Department', type: 'select', options: departmentOptions, resets: ['programme'] },
     { name: 'programme', label: 'Programme', type: 'select', options: programmeOptions },
+    { name: 'email', label: 'Email (optional)', type: 'email', required: false, maxLength: 120, hint: 'For “certificate ready” messages.' },
+    { name: 'phone', label: 'Phone (optional)', type: 'tel', required: false, maxLength: 30, hint: 'For SMS.' },
   ],
   columns: [
-    { key: 'studentId', label: 'Student ID' },
+    {
+      key: 'studentId', label: 'Student ID',
+      render: (r) => <Link to={`/admin/students/${r.studentId}`} title="Open the student’s profile">{r.studentId}</Link>,
+    },
     { key: 'studentName', label: 'Name' },
     { key: 'academicYear', label: 'Academic Year', value: (r) => r.academicYear?.academicYear ?? '' },
     { key: 'faculty', label: 'Faculty', value: (r) => r.faculty?.facultyName ?? '' },

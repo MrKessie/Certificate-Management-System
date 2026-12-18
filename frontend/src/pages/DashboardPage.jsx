@@ -5,6 +5,8 @@ import { useFetch } from '../utils';
 import { PageHeader } from '../components/ui';
 
 const adminCards = [
+  { key: 'readyForCollection', label: 'Ready for Collection', icon: 'bi-bell', gradient: 'gradient-4', to: '/admin/certificates' },
+  { key: 'inProgress', label: 'Being Prepared', icon: 'bi-hourglass-split', gradient: 'gradient-5', to: '/admin/certificates' },
   { key: 'certificates', label: 'Certificates', icon: 'bi-file-earmark-pdf', gradient: 'gradient-1', to: '/admin/certificates' },
   { key: 'issuedCertificates', label: 'Certificates Issued', icon: 'bi-box-arrow-up-right', gradient: 'gradient-2', to: '/admin/certificates/issue' },
   { key: 'verifiedCertificates', label: 'Certificates Verified', icon: 'bi-patch-check', gradient: 'gradient-3', to: '/admin/certificates/verify' },
@@ -17,6 +19,8 @@ const adminCards = [
 ];
 
 const clientCards = [
+  { key: 'readyForCollection', label: 'Ready for Collection', icon: 'bi-bell', gradient: 'gradient-4', to: '/client/certificates' },
+  { key: 'inProgress', label: 'Being Prepared', icon: 'bi-hourglass-split', gradient: 'gradient-5', to: '/client/certificates' },
   { key: 'certificates', label: 'Certificates', icon: 'bi-file-earmark-pdf', gradient: 'gradient-1', to: '/client/certificates' },
   { key: 'issuedCertificates', label: 'Certificates Issued', icon: 'bi-box-arrow-up-right', gradient: 'gradient-2', to: '/client/certificates/issue' },
   { key: 'verifiedCertificates', label: 'Certificates Verified', icon: 'bi-patch-check', gradient: 'gradient-3', to: '/client/certificates/verify' },

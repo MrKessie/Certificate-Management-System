@@ -35,3 +35,9 @@ build/
 ### Frontend build output (built from frontend/ by npm run build) ###
 src/main/resources/static/app/
 frontend/node_modules/
+
+# Database and certificate backups made by the app
+/backups/
+
+# Local settings with passwords (Spring Boot reads ./config/application.properties)
+/config/

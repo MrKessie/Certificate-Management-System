@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useAuth } from '../auth';
 import { api } from '../api/endpoints';
@@ -9,6 +10,9 @@ import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import { escapeHtml, useLookups } from '../components/EntityPage';
 import { Card, Field, IconButton, PageHeader, SubmitButton } from '../components/ui';
+import CertificateStatusDrawer from '../components/CertificateStatusDrawer';
+import SelectInput from '../components/SelectInput';
+import { certificateStatuses, CertificateStatusBadge, statusLabel } from '../certificateStatus';
 
 const graduateClasses = ['First Class', 'Second Class Upper', 'Second Class Lower', 'Third Class', 'Pass'];
 
@@ -32,6 +36,11 @@ export default function CertificatesPage() {
   const [autofill, setAutofill] = useState('');
   const [busy, setBusy] = useState(false);
   const [importFile, setImportFile] = useState(null);
+  const [zipFile, setZipFile] = useState(null);
+  const [replaceExisting, setReplaceExisting] = useState(false);
+  const [statusFor, setStatusFor] = useState(null);
+  const [statusFilter, setStatusFilter] = useState('');
+  const base = user.isAdmin ? '/admin' : '/client';
 
   const close = useCallback(() => setDrawer(null), []);
   const set = (name) => (e) => setForm((f) => ({ ...f, [name]: e.target.value }));
@@ -104,6 +113,34 @@ export default function CertificatesPage() {
     }
   };
 
+  const submitZip = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const results = (await postForm(api.certificate.bulkUpload, { file: zipFile, replaceExisting })) || [];
+      close();
+      reload();
+      const count = (o) => results.filter((r) => r.outcome === o).length;
+      const added = count('created');
+      const replaced = count('replaced');
+      const problems = results.filter((r) => r.outcome === 'error' || r.outcome === 'skipped');
+      Swal.fire({
+        icon: problems.length ? 'info' : 'success',
+        title: 'Upload finished',
+        html: `<p class="mb-2">Added ${added}${replaced ? `, replaced ${replaced}` : ''} of ${results.length} PDF(s).</p>${
+          problems.length ? `<p class="mb-1">Not added:</p><ul class="text-start small mb-0" style="max-height:240px;overflow:auto">${
+            problems.map((r) => `<li><strong>${escapeHtml(r.file)}</strong>: ${escapeHtml(r.message)}</li>`).join('')}</ul>` : ''}${
+          results.some((r) => r.outcome === 'created' && /class not found/.test(r.message))
+            ? '<p class="small text-muted mt-2 mb-0">Some PDFs did not show the class of degree; those certificates have no class yet.</p>' : ''}`,
+        confirmButtonColor: '#7571f9',
+      });
+    } catch (err) {
+      alertError('Upload failed', err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const remove = async (row) => {
     if (!(await confirmDelete(`Certificate ${row.certificateId}`))) return;
     try {
@@ -117,27 +154,47 @@ export default function CertificatesPage() {
 
   const columns = useMemo(() => [
     { key: 'certificateId', label: 'Certificate ID' },
-    { key: 'studentId', label: 'Student ID', value: (r) => r.studentId?.studentId ?? '' },
+    {
+      key: 'studentId', label: 'Student ID', value: (r) => r.studentId?.studentId ?? '',
+      render: (r) => r.studentId ? <Link to={`${base}/students/${r.studentId.studentId}`}>{r.studentId.studentId}</Link> : '',
+    },
     { key: 'studentName', label: 'Student Name' },
     { key: 'programme', label: 'Programme', value: (r) => r.programme?.programmeName ?? '' },
     { key: 'department', label: 'Department', value: (r) => r.department?.departmentName ?? '' },
     { key: 'academicYear', label: 'Academic Year', value: (r) => r.academicYear?.academicYear ?? '' },
     { key: 'graduateClass', label: 'Class' },
+    {
+      key: 'status', label: 'Status', value: (r) => statusLabel(r.status),
+      render: (r) => <CertificateStatusBadge status={r.status} />,
+    },
+    { key: 'verificationCode', label: 'Code', render: (r) => <code className="text-nowrap">{r.verificationCode}</code> },
     { key: 'dateAdded', label: 'Date Added', render: (r) => formatDate(r.dateAdded) },
     {
       key: '_actions', label: 'Action', sortable: false, value: () => '',
       render: (r) => (
         <div className="d-flex gap-1">
-          <a className="btn btn-sm btn-outline-primary icon-btn" href={api.certificate.file(r.certificateId)}
+          <IconButton icon="bi-arrow-left-right" label="Change status" variant="outline-primary" onClick={() => setStatusFor(r)} />
+          <a className="btn btn-sm btn-outline-secondary icon-btn" href={api.certificate.file(r.certificateId)}
              target="_blank" rel="noreferrer" title="View PDF" aria-label="View PDF">
             <i className="bi bi-file-earmark-pdf" />
+          </a>
+          <a className="btn btn-sm btn-outline-secondary icon-btn" href={api.certificate.printCopy(r.certificateId)}
+             target="_blank" rel="noreferrer" title="Print copy with QR code" aria-label="Print copy with QR code">
+            <i className="bi bi-qr-code" />
           </a>
           {user.isAdmin && <IconButton icon="bi-trash" label="Delete" variant="outline-danger" onClick={() => remove(r)} />}
         </div>
       ),
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ], [user.isAdmin]);
+  ], [user.isAdmin, base]);
+
+  const shownRows = useMemo(
+    () => (statusFilter ? (rows || []).filter((r) => r.status === statusFilter) : rows),
+    [rows, statusFilter],
+  );
+  const statusOptions = [{ value: '', label: 'All statuses' },
+    ...certificateStatuses.map((s) => ({ value: s.value, label: `${s.label} (${(rows || []).filter((r) => r.status === s.value).length})` }))];
 
   const options = {
     programmes: lookups.programmes.map((p) => ({ value: String(p.programmeId), label: p.programmeName })),
@@ -152,6 +209,9 @@ export default function CertificatesPage() {
         trail={['Certificates', 'All certificates']}
         actions={(
           <>
+            <button type="button" className="btn btn-outline-primary" onClick={() => { setZipFile(null); setReplaceExisting(false); setDrawer('zip'); }}>
+              <i className="bi bi-file-earmark-zip me-2" />Upload PDFs (zip)
+            </button>
             <button type="button" className="btn btn-outline-primary" onClick={() => { setImportFile(null); setDrawer('import'); }}>
               <i className="bi bi-upload me-2" />Import from Excel
             </button>
@@ -162,8 +222,13 @@ export default function CertificatesPage() {
         )}
       />
 
-      <Card title="All Certificates">
-        <DataTable columns={columns} rows={rows} rowKey={(r) => r.certificateId} loading={loading} error={error}
+      <Card title="All Certificates" actions={(
+        <div className="status-filter">
+          <SelectInput inputId="status-filter" ariaLabel="Show certificates with status" size="sm" searchable={false}
+                       options={statusOptions} value={statusFilter} onChange={setStatusFilter} />
+        </div>
+      )}>
+        <DataTable columns={columns} rows={shownRows} rowKey={(r) => r.certificateId} loading={loading} error={error}
                    defaultSort={{ key: 'dateAdded', dir: 'desc' }}
                    emptyText="No certificates yet. Add one or import a spreadsheet." />
       </Card>
@@ -191,6 +256,30 @@ export default function CertificatesPage() {
           </div>
         </form>
       </Drawer>
+
+      <Drawer show={drawer === 'zip'} onClose={close} title="Upload certificate PDFs">
+        <form onSubmit={submitZip}>
+          <Field id="certificateZip" label="Zip file of PDFs" type="file" accept=".zip,application/zip"
+                 onChange={(e) => setZipFile(e.target.files[0] || null)} required
+                 hint="Name each PDF after the student ID, e.g. 9040011234.pdf (anything after the ID is ignored: 9040011234 - Ama Mensah.pdf)." />
+          <p className="small text-muted">Each certificate takes its programme, department and academic year from the student
+            record, gets the next free certificate ID, and its class is read from the PDF where possible.</p>
+          <div className="form-check mb-3">
+            <input id="replaceExisting" type="checkbox" className="form-check-input" checked={replaceExisting}
+                   onChange={(e) => setReplaceExisting(e.target.checked)} />
+            <label htmlFor="replaceExisting" className="form-check-label">
+              Replace the PDF of students who already have a certificate
+            </label>
+            <div className="form-text">Otherwise those files are skipped.</div>
+          </div>
+          <div className="drawer-actions">
+            <button type="button" className="btn btn-light" onClick={close}>Cancel</button>
+            <SubmitButton busy={busy}>Upload</SubmitButton>
+          </div>
+        </form>
+      </Drawer>
+
+      <CertificateStatusDrawer certificate={statusFor} onClose={() => setStatusFor(null)} onChanged={reload} />
 
       <Drawer show={drawer === 'import'} onClose={close} title="Import Certificates">
         <form onSubmit={submitImport}>

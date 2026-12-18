@@ -1,5 +1,8 @@
 package com.cms.Controller;
 
+import com.cms.Enum.CertificateStatus;
+import com.cms.Repository.CertificateRepository;
+
 import com.cms.Service.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,10 +23,13 @@ public class DashboardController {
     private final CertificateVerifyService certificateVerifyService;
     private final CertificateIssueService certificateIssueService;
     private final UserService userService;
+    private final CertificateRepository certificateRepository;
 
     public DashboardController(AcademicYearService academicYearService, FacultyService facultyService, DepartmentService departmentService,
                                StudentService studentService, CertificateService certificateService, ProgrammeService programmeService,
-                               CertificateVerifyService certificateVerifyService, CertificateIssueService certificateIssueService, UserService userService) {
+                               CertificateVerifyService certificateVerifyService, CertificateIssueService certificateIssueService, UserService userService,
+                               CertificateRepository certificateRepository) {
+        this.certificateRepository = certificateRepository;
         this.academicYearService = academicYearService;
         this.facultyService = facultyService;
         this.departmentService = departmentService;
@@ -47,6 +53,17 @@ public class DashboardController {
         stats.put("certificates", certificateService.totalCertificates());
         stats.put("issuedCertificates", certificateIssueService.totalCertificatesIssued());
         stats.put("verifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
+        // Where the paper certificates are now
+        long total = 0;
+        Map<String, Long> byStatus = new LinkedHashMap<>();
+        for (CertificateStatus status : CertificateStatus.values()) {
+            long count = certificateRepository.countByStatus(status);
+            byStatus.put(status.name(), count);
+            total += count;
+        }
+        stats.put("statusCounts", byStatus);
+        stats.put("readyForCollection", byStatus.get(CertificateStatus.READY.name()));
+        stats.put("inProgress", total - byStatus.get(CertificateStatus.READY.name()) - byStatus.get(CertificateStatus.COLLECTED.name()));
         return stats;
     }
 }

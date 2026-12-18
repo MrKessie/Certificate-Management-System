@@ -25,7 +25,15 @@ const adminNav = [
       { to: '/admin/certificates/verify', icon: 'bi-patch-check', label: 'Verify Certificate' },
     ],
   },
-  { section: 'Reports', items: [{ to: '/admin/reports/user-activity', icon: 'bi-clock-history', label: 'User Activity' }] },
+  {
+    section: 'Reports',
+    items: [
+      { to: '/admin/reports/statistics', icon: 'bi-bar-chart-line', label: 'Statistics' },
+      { to: '/admin/reports/online-verifications', icon: 'bi-qr-code-scan', label: 'Online Checks' },
+      { to: '/admin/reports/user-activity', icon: 'bi-clock-history', label: 'User Activity' },
+    ],
+  },
+  { section: 'System', items: [{ to: '/admin/system/backups', icon: 'bi-database-check', label: 'Backups' }] },
 ];
 
 const clientNav = [
@@ -50,6 +58,16 @@ export default function AppLayout() {
   const menuRef = useRef(null);
 
   const nav = user.isAdmin ? adminNav : clientNav;
+  const base = user.isAdmin ? '/admin' : '/client';
+  const [search, setSearch] = useState('');
+
+  const findStudent = (e) => {
+    e.preventDefault();
+    const id = search.trim();
+    if (!/^\d{1,10}$/.test(id)) return;
+    setSearch('');
+    navigate(`${base}/students/${id}`);
+  };
 
   // Close the mobile drawer after navigating
   useEffect(() => { setSidebarOpen(false); }, [location.pathname]);
@@ -100,6 +118,11 @@ export default function AppLayout() {
             <i className="bi bi-list" />
           </button>
           <div className="topbar-title">UEW - Certificate Management System</div>
+          <form className="topbar-search" role="search" onSubmit={findStudent}>
+            <i className="bi bi-search" aria-hidden="true" />
+            <input type="search" className="form-control form-control-sm" inputMode="numeric" placeholder="Find student by ID"
+                   aria-label="Find a student by ID" value={search} onChange={(e) => setSearch(e.target.value.replace(/\D/g, ''))} />
+          </form>
           <div className="user-menu" ref={menuRef}>
             <button type="button" className="user-button" onClick={() => setMenuOpen((o) => !o)} aria-expanded={menuOpen}>
               <span className="avatar">{initials}</span>
@@ -112,6 +135,9 @@ export default function AppLayout() {
             {menuOpen && (
               <div className="dropdown-menu dropdown-menu-end show user-dropdown">
                 <div className="dropdown-header">Signed in as <strong>{user.userId}</strong></div>
+                <NavLink to={`${base}/account`} className="dropdown-item" onClick={() => setMenuOpen(false)}>
+                  <i className="bi bi-person-gear me-2" />My account
+                </NavLink>
                 <button type="button" className="dropdown-item" onClick={signOut}>
                   <i className="bi bi-box-arrow-right me-2" />Sign out
                 </button>

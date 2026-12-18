@@ -52,6 +52,7 @@ export function EntityFields({ fields, values, setValues, lookups, idPrefix, two
             placeholder={f.placeholder}
             hint={f.hint}
             min={f.type === 'number' ? 1 : undefined}
+            maxLength={f.maxLength}
           />
         </div>
       ))}
@@ -177,6 +178,7 @@ export default function EntityPage({ config }) {
       render: (row) => (
         <div className="d-flex gap-1">
           {config.edit && <IconButton icon="bi-pencil" label="Edit" variant="outline-primary" onClick={() => openEdit(row)} />}
+          {config.extraActions?.(row, refresh)}
           <IconButton icon="bi-trash" label="Delete" variant="outline-danger" onClick={() => remove(row)} />
         </div>
       ),

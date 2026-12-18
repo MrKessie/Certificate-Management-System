@@ -29,6 +29,9 @@ public class CertificateIssueService {
     @Autowired
     StudentRepository studentRepository;
 
+    @Autowired
+    CertificateStatusService certificateStatusService;
+
 
     public CertificateIssue saveIssueDetails(Student studentId, User userId, String collectorName, byte[] signature) {
         if (!studentRepository.existsByStudentId(studentId.getStudentId())) {
@@ -44,6 +47,7 @@ public class CertificateIssueService {
         issue.setDateEdited(LocalDateTime.now());
 
         certificateIssueRepository.save(issue);
+        certificateStatusService.markCollected(studentId, userId, collectorName);
 
         return issue;
     }
@@ -111,6 +115,7 @@ public class CertificateIssueService {
                         certificateIssue.setDateIssued(LocalDateTime.now());
                         certificateIssue.setDateEdited(LocalDateTime.now());
                         certificateIssueRepository.save(certificateIssue);
+                        certificateStatusService.markCollected(student.get(), currentUser, collectorName);
 
                     } else {
                         response.put("exists", false);

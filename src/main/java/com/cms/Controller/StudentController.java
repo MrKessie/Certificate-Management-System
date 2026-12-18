@@ -62,7 +62,8 @@ public class StudentController {
 
     @PostMapping("/add")
     public ResponseEntity<String> addStudent(@RequestParam int studentId, @RequestParam String studentName, @RequestParam Faculty faculty,
-                             @RequestParam Department department, @RequestParam Programme programme, @RequestParam AcademicYear academicYear) {
+                             @RequestParam Department department, @RequestParam Programme programme, @RequestParam AcademicYear academicYear,
+                             @RequestParam(required = false) String email, @RequestParam(required = false) String phone) {
         User currentUser = getCurrentUser();
         if (studentService.existsByStudentId(studentId)) {
             userActivityService.logActivity(currentUser, "ADD_STUDENT_FAILED",
@@ -70,7 +71,7 @@ public class StudentController {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Student ID already exists.");
         }
 
-        Student student = studentService.addStudent(studentId, studentName, faculty, department, programme, academicYear);
+        Student student = studentService.addStudent(studentId, studentName, faculty, department, programme, academicYear, email, phone);
 
         if (student == null) {
             userActivityService.logActivity(currentUser, "ADD_STUDENT_ERROR",

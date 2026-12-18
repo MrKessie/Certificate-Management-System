@@ -36,6 +36,28 @@ public class User {
     @JsonIgnore // never send the password hash to the browser
     private String password;
 
+    /** Used for password-reset links. Optional. */
+    @Column(length = 120)
+    private String email;
+
+    /** Set for new accounts and after an administrator resets the password. */
+    private Boolean mustChangePassword;
+
+    @JsonIgnore
+    private Integer failedLoginAttempts;
+
+    /** Sign-in is refused until this time after too many failed attempts. */
+    private LocalDateTime lockedUntil;
+
+    /** Base32 secret of the authenticator app (two-factor sign-in); null when two-factor is off. */
+    @JsonIgnore
+    @Column(length = 64)
+    private String totpSecret;
+
+    /** Last time step whose code was accepted, so a code cannot be used twice. */
+    @JsonIgnore
+    private Long totpLastStep;
+
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
@@ -93,6 +115,63 @@ public class User {
 
     public void setPassword(String password) {
         this.password = password;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public boolean isMustChangePassword() {
+        return Boolean.TRUE.equals(mustChangePassword);
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
+    }
+
+    public int getFailedLoginAttempts() {
+        return failedLoginAttempts == null ? 0 : failedLoginAttempts;
+    }
+
+    public void setFailedLoginAttempts(int failedLoginAttempts) {
+        this.failedLoginAttempts = failedLoginAttempts;
+    }
+
+    public LocalDateTime getLockedUntil() {
+        return lockedUntil;
+    }
+
+    public void setLockedUntil(LocalDateTime lockedUntil) {
+        this.lockedUntil = lockedUntil;
+    }
+
+    /** True while sign-in is refused because of failed attempts. */
+    public boolean isLocked() {
+        return lockedUntil != null && lockedUntil.isAfter(LocalDateTime.now());
+    }
+
+    public String getTotpSecret() {
+        return totpSecret;
+    }
+
+    public void setTotpSecret(String totpSecret) {
+        this.totpSecret = totpSecret;
+    }
+
+    public Long getTotpLastStep() {
+        return totpLastStep;
+    }
+
+    public void setTotpLastStep(Long totpLastStep) {
+        this.totpLastStep = totpLastStep;
+    }
+
+    public boolean isTwoFactorEnabled() {
+        return totpSecret != null;
     }
 
     public String getUsername() {

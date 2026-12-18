@@ -25,10 +25,15 @@ Most educatinal institutions still rely on the traditional methods for managing 
 ---
 
 ## ✨ Features
-- ✅ Role-based access
-- ✅ Certificate upload
-- ✅ Certificate search
-- ✅ Viewing and printing of certificate
+- ✅ Role-based access (administrators and clients)
+- ✅ Certificate upload, one at a time or many at once (a zip of PDFs named by student ID)
+- ✅ Online verification: every certificate has a code and a QR code; employers check it at `/verify` without signing in
+- ✅ Status tracking (requested → printed → signed → ready for collection → collected), with email and SMS to the student when it is ready
+- ✅ Student profile: details, certificates, status history, collections, verifications and messages on one page
+- ✅ Issuing and verifying certificates, singly or from a spreadsheet
+- ✅ Statistics with charts and an Excel export
+- ✅ Account security: first-login password change, password reset by email, lockout after failed sign-ins, optional two-factor sign-in for administrators
+- ✅ Nightly backups of the database and the certificate PDFs
 - ✅ User activity tracking
 
 ---
@@ -43,8 +48,12 @@ git clone https://github.com/MrKessie/Certificate-Management-System.git
 cd Certificate-Management-System
 ```
 
-1. Create the database (`CREATE DATABASE cms;`) and set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`
-   (see `src/main/resources/application.properties`).
+1. Create the database (`CREATE DATABASE cms;`) and give the app its password, either as the `DB_PASSWORD`
+   environment variable or in a file `config/application.properties` in the project folder (git-ignored):
+   ```properties
+   spring.datasource.password=your-password
+   ```
+   Never put the password in `src/main/resources/application.properties`: that file is committed.
 2. Build the frontend once, so Spring Boot can serve it:
    ```bash
    cd frontend && npm install && npm run build
@@ -65,4 +74,40 @@ Open http://localhost:5173. Vite reloads the page as you edit and forwards API c
 ---
 
 ## 🛠️ Usage
-- 
+- Sign in at http://localhost:8080. New users get a temporary password from an administrator and choose their own at first sign-in.
+- **Certificates**: add a PDF, or upload a zip of PDFs named after the student IDs. Move each certificate through its statuses with the ⇄ button;
+  marking it *ready for collection* emails and texts the student. The QR button opens a print copy with the verification QR code and code.
+- **Find a student** with the search box at the top to see everything about them.
+- **Employers** open `/verify` (or scan the QR code) and type the code to see the certificate details.
+- **Reports → Statistics** shows activity by month, certificates by status and pending collections; *Export to Excel* downloads it all.
+- **System → Backups** lists the nightly backups and makes one on demand.
+
+---
+
+## ⚙️ Configuration
+Everything is optional except the database password. Set these as environment variables (or the matching property in
+`config/application.properties`):
+
+| Variable | What it does | Default |
+|---|---|---|
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | PostgreSQL connection | `jdbc:postgresql://localhost:5433/cms`, `postgres`, none |
+| `CMS_PUBLIC_URL` | The public address of the site, used in QR codes, emails and SMS | `http://localhost:8080` |
+| `CMS_CERTIFICATES_DIR` | Folder for certificate PDFs. Choose one the web server does **not** publish | `C:/xampp/htdocs/certificates` |
+| `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`, `SPRING_MAIL_PASSWORD`, `CMS_MAIL_FROM` | Email for reset links and "certificate ready" messages. Email is off until the host is set | off |
+| `CMS_SMS_URL_TEMPLATE` | SMS gateway send URL with `{to}` and `{message}` placeholders, e.g. `https://sms.example.com/send?key=KEY&to={to}&msg={message}` | off |
+| `CMS_BACKUP_DIR`, `CMS_BACKUP_CRON`, `CMS_BACKUP_KEEP` | Where backups go, when they run (Spring cron) and how many to keep | `backups`, `0 0 2 * * *` (2 a.m.), `14` |
+| `CMS_BACKUP_PG_DUMP` | Full path of `pg_dump`, if it is not on the PATH (on Windows the newest PostgreSQL install is found automatically) | found automatically |
+| `COOKIE_SECURE` | Set to `true` when the site is served over HTTPS | `false` |
+
+Messages that cannot be sent (no address on record, or email/SMS not set up) are recorded as *skipped* on the student's profile.
+
+### Restoring a backup
+A backup is one zip with `database.sql` (from `pg_dump`) and a `certificates/` folder.
+1. Stop the app and unzip the backup.
+2. `createdb cms_restored` and `psql -d cms_restored -f database.sql`.
+3. Copy `certificates/*` into the certificates folder.
+4. Point `DB_URL` at the restored database and start the app.
+
+### Automatic checks
+`.github/workflows/ci.yml` builds the app and runs every test (against a throw-away PostgreSQL) on each push and pull request.
+Run the same locally with `./mvnw verify`.

@@ -11,7 +11,10 @@ import java.util.Optional;
 
 @Repository
 public interface CertificateRepository extends JpaRepository<Certificate, Integer> {
-    Optional<Certificate> findByStudentId(Student studentId);
+    /** The student's latest certificate (a student may have more than one). */
+    default Optional<Certificate> findByStudentId(Student studentId) {
+        return findByStudentIdOrderByDateAddedDesc(studentId).stream().findFirst();
+    }
 
     boolean existsByCertificatePath(String certificatePath);
 
@@ -19,4 +22,15 @@ public interface CertificateRepository extends JpaRepository<Certificate, Intege
     List<String> findAllCertificatePaths();
 
     boolean existsByCertificateId(int certificateId);
+
+    Optional<Certificate> findByVerificationCode(String verificationCode);
+
+    List<Certificate> findByStudentIdOrderByDateAddedDesc(Student studentId);
+
+    List<Certificate> findByVerificationCodeIsNullOrStatusIsNull();
+
+    long countByStatus(com.cms.Enum.CertificateStatus status);
+
+    @Query("select coalesce(max(c.certificateId), 0) from Certificate c")
+    int findMaxCertificateId();
 }

@@ -54,6 +54,27 @@ public class FileStorageService {
         return PATH_PREFIX + fileName;
     }
 
+    /**
+     * Saves certificate bytes (for example from a zip upload) and returns the path to store on the record.
+     *
+     * @throws IllegalArgumentException if the bytes are not a PDF
+     */
+    public String storeCertificate(byte[] pdf) throws IOException {
+        if (pdf == null || pdf.length < PDF_MAGIC.length
+                || !Arrays.equals(Arrays.copyOf(pdf, PDF_MAGIC.length), PDF_MAGIC)) {
+            throw new IllegalArgumentException("The certificate file must be a PDF.");
+        }
+        Files.createDirectories(storageDir);
+        String fileName = UUID.randomUUID() + ".pdf";
+        Files.write(storageDir.resolve(fileName), pdf);
+        return PATH_PREFIX + fileName;
+    }
+
+    /** The folder certificates are kept in (used by backups). */
+    public Path getStorageDir() {
+        return storageDir;
+    }
+
     /** Finds the file for a stored certificate path, if it exists inside the storage folder. */
     public Optional<Path> resolveCertificate(String certificatePath) {
         if (certificatePath == null || certificatePath.isBlank()) {

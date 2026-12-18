@@ -35,6 +35,9 @@ public class UserInfoController {
         userInfo.put("fullName", user.getFullName());
         userInfo.put("role", user.getRole().name()); // Assuming Role is an enum
         userInfo.put("userId", String.valueOf(user.getUserId()));
+        userInfo.put("mustChangePassword", String.valueOf(user.isMustChangePassword()));
+        userInfo.put("twoFactorEnabled", String.valueOf(user.isTwoFactorEnabled()));
+        userInfo.put("email", user.getEmail() == null ? "" : user.getEmail());
 
         return ResponseEntity.ok(userInfo);
     }

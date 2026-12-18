@@ -33,6 +33,8 @@ public class UserService {
         user.setRole(role);
         user.setPassword(passwordEncoder.encode(password));
         user.setStatus(0);
+        // The administrator chose this password, so the user must pick their own at first sign-in
+        user.setMustChangePassword(true);
         user.setDateAdded(LocalDateTime.now());
         user.setDateEdited(LocalDateTime.now());
         return userRepository.save(user);

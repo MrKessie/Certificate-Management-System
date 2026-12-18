@@ -33,7 +33,9 @@ public class SpaController {
             </body></html>
             """;
 
-    @GetMapping({"/", "/login", "/admin", "/admin/**", "/client", "/client/**"})
+    /** Page URLs of the React app; keep in step with PAGE_URLS in SecurityConfiguration. */
+    @GetMapping({"/", "/login", "/admin", "/admin/**", "/client", "/client/**",
+            "/verify", "/verify/**", "/forgot-password", "/reset-password", "/change-password"})
     public Object app() {
         if (APP.exists()) {
             return "forward:/static/app/index.html";

@@ -1,5 +1,8 @@
 package com.cms.Model;
 
+import com.cms.Enum.CertificateStatus;
+import com.cms.VerificationCodes;
+
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -38,6 +41,15 @@ public class Certificate {
     private String graduateClass;
 
     private String certificatePath;
+
+    /** Short public code printed on the certificate (as text and in a QR code) for online verification. */
+    @Column(unique = true, length = 20)
+    private String verificationCode;
+
+    /** Where the paper certificate is in its life cycle. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private CertificateStatus status;
 
     @Column(nullable = false, updatable = false)
     @CreationTimestamp
@@ -129,6 +141,33 @@ public class Certificate {
 
     public void setCertificatePath(String certificatePath) {
         this.certificatePath = certificatePath;
+    }
+
+    public String getVerificationCode() {
+        return verificationCode;
+    }
+
+    public void setVerificationCode(String verificationCode) {
+        this.verificationCode = verificationCode;
+    }
+
+    public CertificateStatus getStatus() {
+        return status;
+    }
+
+    public void setStatus(CertificateStatus status) {
+        this.status = status;
+    }
+
+    /** New certificates get a code and start as printed (their PDF exists). */
+    @PrePersist
+    void fillDefaults() {
+        if (verificationCode == null) {
+            verificationCode = VerificationCodes.generate();
+        }
+        if (status == null) {
+            status = CertificateStatus.PRINTED;
+        }
     }
 
     public LocalDateTime getDateAdded() {

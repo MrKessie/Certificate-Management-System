@@ -1,0 +1,67 @@
+# Builds the app and runs every test on each push and pull request.
+# The tests run against a throw-away PostgreSQL database; the frontend is built by Maven (the frontend profile).
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: cms
+          POSTGRES_USER: cms
+          POSTGRES_PASSWORD: ci-only-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cms -d cms"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/cms
+      DB_USERNAME: cms
+      DB_PASSWORD: ci-only-password
+      CMS_CERTIFICATES_DIR: ${{ github.workspace }}/target/ci-certificates
+      CMS_BACKUP_DIR: ${{ github.workspace }}/target/ci-backups
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '22'
+          cache: maven
+
+      # Node itself is downloaded into ~/.m2 by the frontend build, which the Maven cache above keeps
+      - name: Cache npm downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+
+      - name: Build and test (backend and frontend)
+        run: sh mvnw -B verify
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: target/surefire-reports/

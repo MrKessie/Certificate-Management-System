@@ -19,6 +19,8 @@ function csrfToken() {
 export async function request(url, { method = 'GET', body, json, headers = {}, raw = false } = {}) {
   const finalHeaders = { 'X-Requested-With': 'XMLHttpRequest', ...headers };
   if (method !== 'GET') {
+    // Signing out clears the CSRF cookie; any GET gets a new one, so fetch it before the first change
+    if (!csrfToken()) await fetch('/info/user-info', { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' }).catch(() => {});
     const token = csrfToken();
     if (token) finalHeaders['X-XSRF-TOKEN'] = token;
   }
@@ -44,6 +46,10 @@ export async function request(url, { method = 'GET', body, json, headers = {}, r
   const data = type.includes('application/json')
     ? await response.json().catch(() => null)
     : await response.text();
+
+  if (response.status === 403 && data?.mustChangePassword) {
+    window.dispatchEvent(new Event('cms:must-change-password'));
+  }
 
   if (!response.ok) {
     const message = typeof data === 'string' && data.trim()

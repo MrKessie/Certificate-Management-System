@@ -31,11 +31,12 @@ public class CustomUserDetailsService implements UserDetailsService {
             throw new UsernameNotFoundException("User not found with userId: " + userId);
         }
 
-        return new org.springframework.security.core.userdetails.User(
-                String.valueOf(user.getUserId()),
-                user.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name()))
-        );
+        // A locked account is refused before its password is even checked
+        return org.springframework.security.core.userdetails.User.withUsername(String.valueOf(user.getUserId()))
+                .password(user.getPassword())
+                .authorities(Collections.singletonList(new SimpleGrantedAuthority(user.getRole().name())))
+                .accountLocked(user.isLocked())
+                .build();
     }
 
     public User getUserByUserId(int userId) {

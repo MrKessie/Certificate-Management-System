@@ -10,6 +10,13 @@ import IssuePage from './pages/IssuePage';
 import VerifyPage from './pages/VerifyPage';
 import UserActivityPage from './pages/UserActivityPage';
 import NotFoundPage from './pages/NotFoundPage';
+import PublicVerifyPage from './pages/PublicVerifyPage';
+import { ChangePasswordPage, ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordPages';
+import AccountPage from './pages/AccountPage';
+import StudentProfilePage from './pages/StudentProfilePage';
+import ReportsPage from './pages/ReportsPage';
+import OnlineVerificationsPage from './pages/OnlineVerificationsPage';
+import BackupsPage from './pages/BackupsPage';
 
 function Loading() {
   return (
@@ -21,10 +28,12 @@ function Loading() {
 
 /** Lets the route through only for a signed-in user with the given role. */
 function RequireRole({ admin, children }) {
-  const { user } = useAuth();
+  const { user, signedOut } = useAuth();
   const location = useLocation();
   if (user === undefined) return <Loading />;
-  if (user === null) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  // Remember the page only when the session ended by itself, so signing in again returns to it
+  if (user === null) return <Navigate to="/login" replace state={signedOut ? null : { from: location.pathname }} />;
+  if (user.mustChangePassword) return <Navigate to="/change-password" replace />;
   if (admin !== user.isAdmin) return <Navigate to={homeFor(user)} replace />;
   return children;
 }
@@ -40,6 +49,11 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/verify" element={<PublicVerifyPage />} />
+      <Route path="/verify/:code" element={<PublicVerifyPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/change-password" element={<ChangePasswordPage />} />
 
       <Route path="/admin" element={<RequireRole admin><AppLayout /></RequireRole>}>
         <Route index element={<Navigate to="dashboard" replace />} />
@@ -53,7 +67,12 @@ export default function App() {
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="certificates/issue" element={<IssuePage />} />
         <Route path="certificates/verify" element={<VerifyPage />} />
+        <Route path="students/:studentId" element={<StudentProfilePage />} />
+        <Route path="reports/statistics" element={<ReportsPage />} />
+        <Route path="reports/online-verifications" element={<OnlineVerificationsPage />} />
         <Route path="reports/user-activity" element={<UserActivityPage />} />
+        <Route path="system/backups" element={<BackupsPage />} />
+        <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
@@ -63,6 +82,8 @@ export default function App() {
         <Route path="certificates" element={<CertificatesPage />} />
         <Route path="certificates/issue" element={<IssuePage />} />
         <Route path="certificates/verify" element={<VerifyPage />} />
+        <Route path="students/:studentId" element={<StudentProfilePage />} />
+        <Route path="account" element={<AccountPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
 
