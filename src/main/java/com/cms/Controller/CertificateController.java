@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.*;
 import com.cms.Service.*;
 import com.cms.VerificationResults;
@@ -31,6 +32,9 @@ import java.util.Optional;
 public class CertificateController {
 
     @Autowired
+    CertificateFileCleaner certificateFileCleaner;
+
+    @Autowired
     private CertificateService certificateService;
 
     @Autowired
@@ -59,27 +63,9 @@ public class CertificateController {
 
 
 
-    @GetMapping("/certificate-add")
-    public String showCertificateAddForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateService.allCertificateLis());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "certificate-add";
-    }
-
-    @GetMapping("/client-certificate-add")
-    public String showClientCertificateAddForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateService.allCertificateLis());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "client-certificate-add";
-    }
 
 
-    @GetMapping("/bulk")
-    public String showBulkVerifyForm() {
-        return "academic-year";
-    }
+
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -221,7 +207,7 @@ public class CertificateController {
     public ResponseEntity<String> deleteCertificate(@PathVariable int certificateId) {
         User currentUser = getCurrentUser();
         if (certificateService.existsByCertificateId(certificateId)) {
-            certificateService.deleteCertificate(certificateId);
+            certificateFileCleaner.deleteAndCleanUp(() -> certificateService.deleteCertificate(certificateId));
             userActivityService.logActivity(currentUser, "DELETE_CERTIFICATE_SUCCESS",
                     "Deleted certificate with ID: " + certificateId);
             return ResponseEntity.ok("Certificate deleted successfully!");

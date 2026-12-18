@@ -34,13 +34,33 @@ Most educatinal institutions still rely on the traditional methods for managing 
 ---
 
 ## 🛠️ Installation
-Clone the repo and install dependencies:
+The backend is Spring Boot (Java) with PostgreSQL; the frontend is a React app (Vite, `.jsx`) in `frontend/`.
+
+Requirements: JDK 22+, PostgreSQL, and Node.js 20+ (only for working on the frontend).
 
 ```bash
 git clone https://github.com/MrKessie/Certificate-Management-System.git
-Launch IDE
-Open projet folder in IDE
-Run project
+cd Certificate-Management-System
+```
+
+1. Create the database (`CREATE DATABASE cms;`) and set `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`
+   (see `src/main/resources/application.properties`).
+2. Build the frontend once, so Spring Boot can serve it:
+   ```bash
+   cd frontend && npm install && npm run build
+   ```
+   This writes the app to `src/main/resources/static/app/` (not committed).
+3. Run the backend from your IDE, or with `./mvnw spring-boot:run`, and open http://localhost:8080.
+
+`./mvnw package` builds the frontend too (it downloads its own Node). Add `-DskipFrontend` to skip that step.
+
+### Working on the frontend
+Run the backend on port 8080, then:
+```bash
+cd frontend
+npm run dev
+```
+Open http://localhost:5173. Vite reloads the page as you edit and forwards API calls to the backend.
 
 ---
 

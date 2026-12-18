@@ -37,13 +37,6 @@ public class UserActivityController {
     @Autowired
     UserActivityService userActivityService;
 
-    @GetMapping
-    public String showAddAcademicYearPage(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        model.addAttribute("user-activities", userActivityService.userActivityList());
-        return "user-activity";
-    }
 
     @GetMapping("/all")
     @ResponseBody

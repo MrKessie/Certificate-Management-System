@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 
 import com.cms.Model.Faculty;
 import com.cms.Model.User;
@@ -24,6 +25,9 @@ import java.util.*;
 public class FacultyController {
 
     @Autowired
+    CertificateFileCleaner certificateFileCleaner;
+
+    @Autowired
     FacultyService facultyService;
 
     @Autowired
@@ -38,13 +42,6 @@ public class FacultyController {
 
 
     //=============METHOD TO SHOW FACULTY ADD PAGE=============//
-    @GetMapping
-    public String showAddFacultyPage(HttpSession session, Model model) {
-        model.addAttribute("faculties", facultyService.allFacultyList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "faculty";
-    }
 
 
     private User getCurrentUser() {
@@ -142,7 +139,7 @@ public class FacultyController {
     public ResponseEntity<String> deleteFaculty(@PathVariable int facultyId) {
         User currentUser = getCurrentUser();
         if (facultyService.existByFacultyId(facultyId)) {
-            facultyService.deleteFaculty(facultyId);
+            certificateFileCleaner.deleteAndCleanUp(() -> facultyService.deleteFaculty(facultyId));
 
             userActivityService.logActivity(currentUser, "DELETE_FACULTY_SUCCESS",
                     "Deleted faculty with ID: " + facultyId);

@@ -126,7 +126,7 @@ public class ProgrammeService {
                 int facultyId = (int) row.getCell(2).getNumericCellValue();
                 Optional<Faculty> facultyOptional = facultyRepository.findById(facultyId);
                 facultyOptional.ifPresent(programme::setFaculty);
-                int departmentId = (int) row.getCell(2).getNumericCellValue();
+                int departmentId = (int) row.getCell(3).getNumericCellValue();
                 Optional<Department> departmentOptional = departmentRepository.findById(departmentId);
                 departmentOptional.ifPresent(programme::setDepartment);
                 programmes.add(programme);

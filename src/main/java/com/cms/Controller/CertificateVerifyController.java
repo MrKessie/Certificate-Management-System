@@ -34,38 +34,11 @@ public class CertificateVerifyController {
     @Autowired
     UserActivityService userActivityService;
 
-    @GetMapping
-    public String showCertificateVerifyForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateVerifyService.verifyList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "certificate-verify";
-    }
 
 
-    @GetMapping("/all-verified")
-    public String showCertificateAllForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateVerifyService.verifyList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "certificate-verify-all";
-    }
+    // The verified-certificates table now lives on the verify page
 
-    @GetMapping("/client-certificate-verify")
-    public String showClientCertificateVerifyForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateVerifyService.verifyList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "client-certificate-verify";
-    }
 
-    @GetMapping("/client-all-verified")
-    public String showClientCertificateAllForm(HttpSession session, Model model) {
-        model.addAttribute("certificates", certificateVerifyService.verifyList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "client-certificate-verify-all";
-    }
 
 
     @PostMapping("/student/{studentId}")

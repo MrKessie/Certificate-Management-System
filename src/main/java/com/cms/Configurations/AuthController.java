@@ -20,18 +20,7 @@ public class AuthController {
     @Autowired
     UserService userService;
 
-    @GetMapping("/certificate-management-system/user")
-    public String showRegistrationForm(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        model.addAttribute("users", userService.usersList());
-        return "user";
-    }
 
-    @GetMapping("/login")
-    public String showLoginForm() {
-        return "login";
-    }
 
 
 

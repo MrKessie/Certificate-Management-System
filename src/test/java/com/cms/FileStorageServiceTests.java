@@ -66,4 +66,26 @@ class FileStorageServiceTests {
         Files.writeString(storageDir.resolve("old-name.pdf"), "%PDF-1.4");
         assertThat(service().resolveCertificate("certificates/old-name.pdf")).isPresent();
     }
+
+    @Test
+    void deletesStoredCertificateFile() throws Exception {
+        String storedPath = service().storeCertificate(upload("cert.pdf", "%PDF-1.7 test"));
+        Path stored = service().resolveCertificate(storedPath).orElseThrow();
+
+        assertThat(service().deleteCertificateFile(storedPath)).isTrue();
+        assertThat(Files.exists(stored)).isFalse();
+        assertThat(service().deleteCertificateFile(storedPath)).isFalse(); // already gone
+    }
+
+    @Test
+    void deleteNeverLeavesTheStorageFolder() throws Exception {
+        Path outside = Files.writeString(storageDir.getParent().resolve("keep-me-" + System.nanoTime() + ".pdf"), "%PDF-1.7");
+        try {
+            // Only the file name is used, so this looks for keep-me-*.pdf inside the storage folder
+            assertThat(service().deleteCertificateFile("../" + outside.getFileName())).isFalse();
+            assertThat(Files.exists(outside)).isTrue();
+        } finally {
+            Files.deleteIfExists(outside);
+        }
+    }
 }

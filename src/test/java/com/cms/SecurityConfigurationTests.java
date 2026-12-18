@@ -5,6 +5,7 @@ import com.cms.Configurations.AuthController;
 import com.cms.Configurations.CustomUserDetailsService;
 import com.cms.Configurations.SecurityConfiguration;
 import com.cms.Controller.CertificateController;
+import com.cms.Controller.SpaController;
 import com.cms.Controller.UserController;
 import com.cms.Enum.Genders;
 import com.cms.Enum.Roles;
@@ -28,7 +29,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(controllers = {UserController.class, AuthController.class, CertificateController.class})
+@WebMvcTest(controllers = {UserController.class, AuthController.class, CertificateController.class, SpaController.class})
 @Import({SecurityConfiguration.class, ApplicationConfig.class})
 class SecurityConfigurationTests {
 
@@ -46,6 +47,7 @@ class SecurityConfigurationTests {
     @MockBean AcademicYearService academicYearService;
     @MockBean UserActivityService userActivityService;
     @MockBean FileStorageService fileStorageService;
+    @MockBean CertificateFileCleaner certificateFileCleaner;
 
     private static final String REGISTER_PARAMS =
             "userId=99&fullName=Eve&username=eve&gender=MALE&role=ROLE_ADMIN&password=pw";
@@ -123,6 +125,56 @@ class SecurityConfigurationTests {
     @WithMockUser(roles = "CLIENT")
     void unknownEndpointsAreDenied() throws Exception {
         mvc.perform(get("/proxy/certificates?pdfPath=@example.com/"))
+                .andExpect(status().isForbidden());
+    }
+
+    // ---------- React app ----------
+
+    private static final String XHR = "X-Requested-With";
+
+    @Test
+    void appShellIsPublicForTheLoginPage() throws Exception {
+        mvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/static/app/index.html"));
+    }
+
+    @Test
+    void anonymousPageRequestGetsTheAppShell() throws Exception {
+        // The app itself sends the visitor to the sign-in page, and back to this page afterwards
+        mvc.perform(get("/admin/dashboard"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/static/app/index.html"));
+    }
+
+    @Test
+    void onlyPageLoadsArePublicUnderAppUrls() throws Exception {
+        mvc.perform(post("/admin/dashboard").with(csrf()))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void anonymousApiRequestFromTheAppGets401() throws Exception {
+        mvc.perform(get("/certificate/all").header(XHR, "XMLHttpRequest"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void failedLoginFromTheAppGets401Json() throws Exception {
+        mvc.perform(post("/perform_login").with(csrf()).header(XHR, "XMLHttpRequest")
+                        .param("userId", "1").param("password", "wrong"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid user ID or password."));
+    }
+
+    @Test
+    @WithMockUser(roles = "CLIENT")
+    void clientGetsTheAppShellForAdminPagesButNotTheirData() throws Exception {
+        // The app redirects a client to their own dashboard; the data behind the page stays admin-only
+        mvc.perform(get("/admin/setup/users"))
+                .andExpect(status().isOk())
+                .andExpect(forwardedUrl("/static/app/index.html"));
+        mvc.perform(get("/certificate-management-system/user/all").header(XHR, "XMLHttpRequest"))
                 .andExpect(status().isForbidden());
     }
 }

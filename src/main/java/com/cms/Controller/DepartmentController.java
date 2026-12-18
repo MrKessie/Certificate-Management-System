@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.Department;
 import com.cms.Model.Faculty;
 import com.cms.Model.User;
@@ -23,6 +24,9 @@ import java.util.*;
 public class DepartmentController {
 
     @Autowired
+    CertificateFileCleaner certificateFileCleaner;
+
+    @Autowired
     DepartmentService departmentService;
 
     @Autowired
@@ -42,15 +46,6 @@ public class DepartmentController {
 //        return "department-all";
 //    }
 
-    @GetMapping
-    public String showDepartmentAddPage(HttpSession session, Model model) {
-        model.addAttribute("faculties", departmentService.getAllFaculties());
-        model.addAttribute("departments", departmentService.allDepartments());
-        model.addAttribute("department", new Department());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "department";
-    }
 
 //    @GetMapping("/department-edit")
 //    public String showDepartmentEditPage(HttpSession session, Model model) {
@@ -130,7 +125,7 @@ public class DepartmentController {
     public ResponseEntity<String> deleteDepartment(@PathVariable int departmentId) {
         User currentUser = getCurrentUser();
         if (departmentService.existsByDepartmentId(departmentId)) {
-            departmentService.deleteDepartment(departmentId);
+            certificateFileCleaner.deleteAndCleanUp(() -> departmentService.deleteDepartment(departmentId));
             userActivityService.logActivity(currentUser, "DELETE_DEPARTMENT_SUCCESS",
                     "Deleted department with ID: " + departmentId);
             return ResponseEntity.ok("Department deleted successfully!");
@@ -160,6 +155,13 @@ public class DepartmentController {
             Department simplifiedDepartment = new Department();
             simplifiedDepartment.setDepartmentId(department.getDepartmentId());
             simplifiedDepartment.setDepartmentName(department.getDepartmentName());
+            // Keep the faculty's id and name so dropdowns can list only the departments of a chosen faculty
+            if (department.getFaculty() != null) {
+                Faculty faculty = new Faculty();
+                faculty.setFacultyId(department.getFaculty().getFacultyId());
+                faculty.setFacultyName(department.getFaculty().getFacultyName());
+                simplifiedDepartment.setFaculty(faculty);
+            }
             newDepartment.add(simplifiedDepartment);
         }
         return newDepartment;

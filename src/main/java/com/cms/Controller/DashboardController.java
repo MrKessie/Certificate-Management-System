@@ -1,16 +1,14 @@
 package com.cms.Controller;
 
-import com.cms.Model.User;
 import com.cms.Service.*;
-import jakarta.servlet.http.HttpSession;
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
-@Controller
+/** Totals shown on the dashboard of the React app (available to every signed-in user). */
+@RestController
 public class DashboardController {
 
     private final AcademicYearService academicYearService;
@@ -37,68 +35,18 @@ public class DashboardController {
         this.userService = userService;
     }
 
-    @GetMapping("/admin/dashboard")
-    public String showDashboard(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-
-        model.addAttribute("totalAcademicYears", academicYearService.totalAcademicYears());
-        model.addAttribute("totalFaculties", facultyService.totalFaculties());
-        model.addAttribute("totalDepartments", departmentService.totalDepartments());
-        model.addAttribute("totalProgrammes", programmeService.totalProgrammes());
-        model.addAttribute("totalStudents", studentService.totalStudents());
-        model.addAttribute("totalUsers", userService.totalUsers());
-        model.addAttribute("totalVerifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
-        model.addAttribute("totalIssuedCertificates", certificateIssueService.totalCertificatesIssued());
-        model.addAttribute("totalCertificates", certificateService.totalCertificates());
-
-        LocalDate currentDate = LocalDate.now();
-        // Format the date as needed
-        String formattedDate = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy"));
-        model.addAttribute("currentDate", formattedDate);
-
-        return "admin-homepage";
-    }
-
-    @GetMapping("/client/dashboard")
-    public String showDashboardPage(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-
-        model.addAttribute("totalAcademicYears", academicYearService.totalAcademicYears());
-        model.addAttribute("totalFaculties", facultyService.totalFaculties());
-        model.addAttribute("totalDepartments", departmentService.totalDepartments());
-        model.addAttribute("totalProgrammes", programmeService.totalProgrammes());
-        model.addAttribute("totalStudents", studentService.totalStudents());
-        model.addAttribute("totalUsers", userService.totalUsers());
-        model.addAttribute("totalVerifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
-        model.addAttribute("totalIssuedCertificates", certificateIssueService.totalCertificatesIssued());
-        model.addAttribute("totalCertificates", certificateService.totalCertificates());
-
-        LocalDate currentDate = LocalDate.now();
-        // Format the date as needed
-        String formattedDate = currentDate.format(DateTimeFormatter.ofPattern("MMM dd, yyyy"));
-        model.addAttribute("currentDate", formattedDate);
-
-        return "client-homepage";
-    }
-
-    @GetMapping("/dashboard/homepage")
-    public String showHomePage(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-
-        model.addAttribute("totalAcademicYears", academicYearService.totalAcademicYears());
-        model.addAttribute("totalFaculties", facultyService.totalFaculties());
-        model.addAttribute("totalDepartments", departmentService.totalDepartments());
-        model.addAttribute("totalProgrammes", programmeService.totalProgrammes());
-        model.addAttribute("totalStudents", studentService.totalStudents());
-        model.addAttribute("totalUsers", userService.totalUsers());
-        model.addAttribute("totalVerifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
-        model.addAttribute("totalIssuedCertificates", certificateIssueService.totalCertificatesIssued());
-        model.addAttribute("totalCertificates", certificateService.totalCertificates());
-
-
-        return "admin-dashboard";
+    @GetMapping("/info/dashboard-stats")
+    public Map<String, Object> dashboardStats() {
+        Map<String, Object> stats = new LinkedHashMap<>();
+        stats.put("academicYears", academicYearService.totalAcademicYears());
+        stats.put("faculties", facultyService.totalFaculties());
+        stats.put("departments", departmentService.totalDepartments());
+        stats.put("programmes", programmeService.totalProgrammes());
+        stats.put("students", studentService.totalStudents());
+        stats.put("users", userService.totalUsers());
+        stats.put("certificates", certificateService.totalCertificates());
+        stats.put("issuedCertificates", certificateIssueService.totalCertificatesIssued());
+        stats.put("verifiedCertificates", certificateVerifyService.totalVerifiedCertificates());
+        return stats;
     }
 }

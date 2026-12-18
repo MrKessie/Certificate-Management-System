@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.*;
 import com.cms.Repository.StudentRepository;
 import com.cms.Service.*;
@@ -23,6 +24,9 @@ import java.util.Optional;
 @Controller
 @RequestMapping("/certificate-management-system/student")
 public class StudentController {
+
+    @Autowired
+    CertificateFileCleaner certificateFileCleaner;
 
     @Autowired
     StudentService studentService;
@@ -49,17 +53,6 @@ public class StudentController {
     UserActivityService userActivityService;
 
 
-    @GetMapping
-    public String showStudentAAddPage(HttpSession session, Model model) {
-        model.addAttribute("students", studentService.allStudents());
-        model.addAttribute("faculties", departmentService.getAllFaculties());
-        model.addAttribute("departments", departmentService.allDepartments());
-        model.addAttribute("academicYears", academicYearService.academicYearList());
-        model.addAttribute("programmes", programmeService.allProgrammes());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "student";
-    }
 
 
     private User getCurrentUser() {
@@ -135,8 +128,7 @@ public class StudentController {
     public ResponseEntity<String> deleteStudent(@PathVariable int studentId) {
         User currentUser = getCurrentUser();
         if (studentService.existsByStudentId(studentId)) {
-            studentService.deleteStudent(studentId);
-            programmeService.deleteProgramme(studentId);
+            certificateFileCleaner.deleteAndCleanUp(() -> studentService.deleteStudent(studentId));
             userActivityService.logActivity(currentUser, "DELETE_STUDENT_SUCCESS",
                     "Deleted student with ID: " + studentId);
             return ResponseEntity.ok("Student deleted successfully!");

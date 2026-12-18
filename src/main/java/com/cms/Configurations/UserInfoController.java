@@ -21,6 +21,11 @@ public class UserInfoController {
 
     @GetMapping("/user-info")
     public ResponseEntity<Map<String, String>> getUserInfo(Authentication authentication) {
+        // The React app asks this on start-up to find out whether anyone is signed in
+        if (authentication == null || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof UserDetails)) {
+            return ResponseEntity.noContent().build();
+        }
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String username = userDetails.getUsername();
         // Assuming you use userId as username in UserDetails

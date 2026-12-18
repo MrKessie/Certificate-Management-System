@@ -38,37 +38,10 @@ public class CertificateIssueController {
     @Autowired
     UserActivityService userActivityService;
 
-    @GetMapping
-    public String showCertificateIssueForm(HttpSession session, Model model) {
-        model.addAttribute("certificatesIssued", certificateIssueService.issueList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "certificate-issue";
-    }
 
-    @GetMapping("/all-issued")
-    public String showCertificateAllForm(HttpSession session, Model model) {
-        model.addAttribute("certificatesIssued", certificateIssueService.issueList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "certificate-issue-all";
-    }
+    // The issued-certificates table now lives on the issue page
 
-    @GetMapping("/client-certificate-issue")
-    public String showClientCertificateIssueForm(HttpSession session, Model model) {
-        model.addAttribute("certificatesIssued", certificateIssueService.issueList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "client-certificate-issue";
-    }
 
-    @GetMapping("/client-all-issued")
-    public String showClientCertificateAllForm(HttpSession session, Model model) {
-        model.addAttribute("certificatesIssued", certificateIssueService.issueList());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "client-certificate-issue-all";
-    }
 
 
 

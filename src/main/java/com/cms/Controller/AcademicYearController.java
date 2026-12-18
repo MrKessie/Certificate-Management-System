@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.AcademicYear;
 import com.cms.Model.User;
 import com.cms.Repository.AcademicYearRepository;
@@ -26,6 +27,9 @@ import java.util.*;
 public class AcademicYearController {
 
     @Autowired
+    CertificateFileCleaner certificateFileCleaner;
+
+    @Autowired
     AcademicYearService academicYearService;
 
     @Autowired
@@ -39,13 +43,6 @@ public class AcademicYearController {
 
 
     //=============METHOD TO SHOW ACADEMIC YEAR ADD PAGE=============//
-    @GetMapping
-    public String showAddAcademicYearPage(HttpSession session, Model model) {
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        model.addAttribute("academicYears", academicYearService.academicYearList());
-        return "academic-year";
-    }
 
     private User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -121,7 +118,7 @@ public class AcademicYearController {
     public ResponseEntity<String> deleteAcademicYear(@PathVariable int academicYearId) {
         User currentUser = getCurrentUser();
         if (academicYearService.existByAcademicYearId(academicYearId)) {
-            academicYearService.deleteAcademicYear(academicYearId);
+            certificateFileCleaner.deleteAndCleanUp(() -> academicYearService.deleteAcademicYear(academicYearId));
             userActivityService.logActivity(currentUser, "DELETE_ACADEMIC_YEAR_SUCCESS",
                     "Deleted academic year with ID: " + academicYearId);
             return ResponseEntity.ok("Academic Year deleted successfully!");

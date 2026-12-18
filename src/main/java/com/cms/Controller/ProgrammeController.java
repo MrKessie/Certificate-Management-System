@@ -1,5 +1,6 @@
 package com.cms.Controller;
 
+import com.cms.Service.CertificateFileCleaner;
 import com.cms.Model.Department;
 import com.cms.Model.Faculty;
 import com.cms.Model.Programme;
@@ -24,6 +25,9 @@ import java.util.*;
 public class ProgrammeController {
 
     @Autowired
+    CertificateFileCleaner certificateFileCleaner;
+
+    @Autowired
     ProgrammeService programmeService;
 
     @Autowired
@@ -46,13 +50,6 @@ public class ProgrammeController {
 //        return "programme-all";
 //    }
 
-    @GetMapping
-    public String showProgrammeAddPage(HttpSession session, Model model) {
-        model.addAttribute("programmes", programmeService.allProgrammes());
-        User loggedInUser = (User) session.getAttribute("loggedInUser");
-        model.addAttribute("loggedInUser", loggedInUser);
-        return "programme";
-    }
 
 //    @GetMapping("/programme-edit")
 //    public String showProgrammeEditPage(HttpSession session, Model model) {
@@ -101,7 +98,7 @@ public class ProgrammeController {
     public ResponseEntity<String> deleteDepartment(@PathVariable int programmeId) {
         User currentUser = getCurrentUser();
         if (programmeService.existsByProgrammeId(programmeId)) {
-            programmeService.deleteProgramme(programmeId);
+            certificateFileCleaner.deleteAndCleanUp(() -> programmeService.deleteProgramme(programmeId));
             userActivityService.logActivity(currentUser, "DELETE_PROGRAMME_SUCCESS",
                     "Deleted programme with ID: " + programmeId);
             return ResponseEntity.ok("Programme deleted successfully!");
@@ -161,6 +158,13 @@ public class ProgrammeController {
             Programme simplifiedProgramme = new Programme();
             simplifiedProgramme.setProgrammeId(programme.getProgrammeId());
             simplifiedProgramme.setProgrammeName(programme.getProgrammeName());
+            // Keep the department's id and name so dropdowns can list only the programmes of a chosen department
+            if (programme.getDepartment() != null) {
+                Department department = new Department();
+                department.setDepartmentId(programme.getDepartment().getDepartmentId());
+                department.setDepartmentName(programme.getDepartment().getDepartmentName());
+                simplifiedProgramme.setDepartment(department);
+            }
             newProgramme.add(simplifiedProgramme);
         }
         return newProgramme;

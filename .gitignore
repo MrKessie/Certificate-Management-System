@@ -31,3 +31,7 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Frontend build output (built from frontend/ by npm run build) ###
+src/main/resources/static/app/
+frontend/node_modules/

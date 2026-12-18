@@ -6,6 +6,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -67,6 +68,23 @@ public class FileStorageService {
             return Optional.empty();
         }
         return Optional.of(file);
+    }
+
+    /**
+     * Deletes the file of a stored certificate path. Only files inside the storage folder can be deleted.
+     *
+     * @return true if a file was deleted
+     */
+    public boolean deleteCertificateFile(String certificatePath) {
+        Optional<Path> file = resolveCertificate(certificatePath);
+        if (file.isEmpty()) {
+            return false;
+        }
+        try {
+            return Files.deleteIfExists(file.get());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not delete " + file.get(), e);
+        }
     }
 
     private static boolean isPdf(MultipartFile file) throws IOException {

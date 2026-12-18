@@ -1,5 +1,6 @@
 package com.cms.Service;
 
+import org.springframework.transaction.annotation.Transactional;
 import com.cms.Model.Certificate;
 import com.cms.Model.Student;
 import com.cms.Repository.*;
@@ -61,12 +62,21 @@ public class CertificateService {
         return certificateRepository.existsById(certificateId);
     }
 
+    @Transactional
     public boolean deleteCertificate(int certificateId) {
-        if (certificateRepository.existsById(certificateId)) {
-            certificateRepository.deleteById(certificateId);
-            return true;
+        Optional<Certificate> found = certificateRepository.findById(certificateId);
+        if (found.isEmpty()) {
+            return false;
         }
-        return false;
+        Certificate certificate = found.get();
+        // The student's certificate list cascades saves, so the certificate must leave that list first;
+        // otherwise Hibernate re-saves it and the delete is silently undone.
+        Student student = certificate.getStudentId();
+        if (student != null && student.getCertificates() != null) {
+            student.getCertificates().remove(certificate);
+        }
+        certificateRepository.delete(certificate);
+        return true;
     }
 
 
