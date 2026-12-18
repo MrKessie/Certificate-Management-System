@@ -15,5 +15,5 @@ public interface ProgrammeRepository extends JpaRepository<Programme, Integer> {
 
     boolean existsByProgrammeId(int programId);
 
-    boolean existsByProgrammeName(String programmeName);
+    boolean existsByProgrammeNameIgnoreCase(String programmeName);
 }

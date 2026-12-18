@@ -28,7 +28,7 @@ public class AcademicYearService {
 
     //=============METHOD TO ADD ACADEMIC YEAR=============//
     public AcademicYear addAcademicYear(String year) {
-        if  (academicYearRepository.existsByAcademicYear(year)) {
+        if  (academicYearRepository.existsByAcademicYearIgnoreCase(year)) {
             return null;
         }
         AcademicYear academicYear = new AcademicYear();
@@ -51,7 +51,7 @@ public class AcademicYearService {
 //            if (academicYearRepository.existsById(academicYearId)) {
 //                notAddedAcademicYears.put(academicYearId, "Academic ID already exists");
 //            }
-            if (academicYearRepository.existsByAcademicYear(year)) {
+            if (academicYearRepository.existsByAcademicYearIgnoreCase(year)) {
                 notAddedAcademicYears.put(year, "Academic Year  already exist.");
             } else {
                 academicYearRepository.save(academicYear);
@@ -84,8 +84,8 @@ public class AcademicYearService {
         return academicYears;
     }
 
-    public boolean existsByAcademicYear(String academicYear) {
-        return academicYearRepository.existsByAcademicYear(academicYear);
+    public boolean existsByAcademicYearIgnoreCase(String academicYear) {
+        return academicYearRepository.existsByAcademicYearIgnoreCase(academicYear);
     }
 
 

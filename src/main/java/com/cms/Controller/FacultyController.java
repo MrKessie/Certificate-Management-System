@@ -89,7 +89,7 @@ public class FacultyController {
         int facultyId = Integer.parseInt(request.get("facultyId"));
         String facultyName = request.get("facultyName");
 
-        Optional<Faculty> existingFaculty = facultyRepository.findByFacultyIdOrFacultyName(facultyId, facultyName);
+        Optional<Faculty> existingFaculty = facultyRepository.findByFacultyIdOrFacultyNameIgnoreCase(facultyId, facultyName);
 
         // Return JSON with "exists" key set to true if the faculty exists, false otherwise
         Map<String, Boolean> response = Map.of("exists", existingFaculty.isPresent());

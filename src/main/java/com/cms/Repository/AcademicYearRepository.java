@@ -12,6 +12,6 @@ public interface AcademicYearRepository extends JpaRepository<AcademicYear, Inte
 
     boolean existsById(int academicYearId);
 
-    boolean existsByAcademicYear(String AcademicYear);
+    boolean existsByAcademicYearIgnoreCase(String AcademicYear);
     Optional<AcademicYear> findById(int academicYearId);
 }

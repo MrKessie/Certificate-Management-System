@@ -9,7 +9,7 @@ public interface StudentRepository extends JpaRepository<Student, Integer> {
 
     boolean existsByStudentId(int studentId);
 
-    boolean existsByStudentName(String studentName);
+    boolean existsByStudentNameIgnoreCase(String studentName);
     Student findByStudentId(int student);
 
 }

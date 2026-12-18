@@ -93,7 +93,7 @@ public class ProgrammeService {
 
             if (programmeRepository.existsById(programmeId)) {
                 notAddedProgrammes.put(programmeId, "Programme with ID '" + programmeId + "' already exists");
-            } else if (programmeRepository.existsByProgrammeName(programmeName)) {
+            } else if (programmeRepository.existsByProgrammeNameIgnoreCase(programmeName)) {
                 notAddedProgrammes.put(programmeId, "Programme with name '" + programmeName + "' already exists");
             } else if (faculty == null) {
                 notAddedProgrammes.put(programmeId, "Faculty for programme with ID '" + programmeId + "' does not exist");

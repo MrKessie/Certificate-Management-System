@@ -13,7 +13,7 @@ public interface DepartmentRepository extends JpaRepository<Department, Integer>
 
     boolean existsByDepartmentId(int departmentId);
 
-    boolean existsByDepartmentName(String departmentName);
+    boolean existsByDepartmentNameIgnoreCase(String departmentName);
 
     Department findByDepartmentId(int departmentId);
 

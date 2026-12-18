@@ -15,12 +15,12 @@ public class Conversation {
 
     @ManyToOne
     @JoinColumn(name = "initiator_id", foreignKey = @ForeignKey(name = "fk_conversation_initiator",
-            foreignKeyDefinition = "FOREIGN KEY (initiator_id) REFERENCES user(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
+            foreignKeyDefinition = "FOREIGN KEY (initiator_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private User initiator;
 
     @ManyToOne
     @JoinColumn(name = "responder_id", foreignKey = @ForeignKey(name = "fk_conversation_responder",
-            foreignKeyDefinition = "FOREIGN KEY (responder_id) REFERENCES user(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
+            foreignKeyDefinition = "FOREIGN KEY (responder_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private User responder;
 
     @Enumerated(EnumType.STRING)

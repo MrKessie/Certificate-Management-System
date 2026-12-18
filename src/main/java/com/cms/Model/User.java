@@ -9,6 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import java.time.LocalDateTime;
 
 @Entity
+@Table(name = "users") // "user" is a reserved word in PostgreSQL
 public class User {
 
     @Id

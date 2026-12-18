@@ -126,7 +126,7 @@ public class DepartmentService {
 
             if (departmentRepository.existsById(departmentId)) {
                 notAddedDepartments.put(departmentId, "Department ID already exists");
-            } else if (departmentRepository.existsByDepartmentName(departmentName)) {
+            } else if (departmentRepository.existsByDepartmentNameIgnoreCase(departmentName)) {
                 notAddedDepartments.put(departmentId, "Department Name already exists");
             } else if (faculty == null || !facultyRepository.existsById(faculty.getFacultyId())) {
                 notAddedDepartments.put(departmentId, "Faculty does not exist");

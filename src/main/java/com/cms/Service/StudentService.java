@@ -96,7 +96,7 @@ public class StudentService {
             if (studentRepository.existsById(studentId)) {
                 notAddedStudents.put(studentId, "Student ID already exists.");
             }
-//            else if (studentRepository.existsByStudentName(studentName)) {
+//            else if (studentRepository.existsByStudentNameIgnoreCase(studentName)) {
 //                notAddedStudents.put(studentId, "Student Name already exists");
 //            }
             else if (academicYear == null) {

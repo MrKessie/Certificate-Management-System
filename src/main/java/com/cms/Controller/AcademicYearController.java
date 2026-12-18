@@ -58,7 +58,7 @@ public class AcademicYearController {
     public ResponseEntity<String> addAcademicYear(@RequestParam String academicYear, Model model) {
         User currentUser = getCurrentUser();
 
-        if (academicYearService.existsByAcademicYear(academicYear)) {
+        if (academicYearService.existsByAcademicYearIgnoreCase(academicYear)) {
             userActivityService.logActivity(currentUser, "ADD_ACADEMIC_YEAR_FAILED",
                     "Attempted to add existing academic year: " + academicYear);
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Academic Year already exists.");

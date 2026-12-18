@@ -17,12 +17,12 @@ public class Message {
 
     @ManyToOne
     @JoinColumn(name = "sender_id", foreignKey = @ForeignKey(name = "fk_message_sender",
-            foreignKeyDefinition = "FOREIGN KEY (sender_id) REFERENCES user(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
+            foreignKeyDefinition = "FOREIGN KEY (sender_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private User sender;
 
     @ManyToOne
     @JoinColumn(name = "receiver_id", foreignKey = @ForeignKey(name = "fk_message_receiver",
-            foreignKeyDefinition = "FOREIGN KEY (receiver_id) REFERENCES user(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
+            foreignKeyDefinition = "FOREIGN KEY (receiver_id) REFERENCES users(user_id) ON UPDATE CASCADE ON DELETE CASCADE"))
     private User receiver;
 
     @ManyToOne

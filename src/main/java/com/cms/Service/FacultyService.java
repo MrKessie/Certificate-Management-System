@@ -86,7 +86,7 @@ public class FacultyService {
 
             if (facultyRepository.existsById(facultyId)) {
                 notAddedFaculties.put(facultyId, "Faculty ID already exists");
-            } else if (facultyRepository.existsByFacultyName(facultyName)) {
+            } else if (facultyRepository.existsByFacultyNameIgnoreCase(facultyName)) {
                 notAddedFaculties.put(facultyId, "Faculty Name '" + facultyName + "' already exists");
             } else {
                 facultyRepository.save(faculty);
