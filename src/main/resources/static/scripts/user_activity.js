@@ -16,11 +16,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             userActivity.forEach(activity => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${activity.id}</td>
-                    <td>${activity.user.userId}</td>
-                    <td>${activity.action}</td>
-                    <td>${activity.details}</td>
-                    <td>${activity.timestamp}</td>
+                    <td>${escapeHtml(activity.id)}</td>
+                    <td>${escapeHtml(activity.user.userId)}</td>
+                    <td>${escapeHtml(activity.action)}</td>
+                    <td>${escapeHtml(activity.details)}</td>
+                    <td>${escapeHtml(activity.timestamp)}</td>
                 `;
                 tableBody.appendChild(row);
             });

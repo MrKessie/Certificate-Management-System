@@ -14,15 +14,15 @@ document.addEventListener('DOMContentLoaded', async () => {
             certificatesIssued.forEach(certificateIssued => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${certificateIssued.issueId}</td>
-                    <td>${certificateIssued.studentId.studentName}</td>
-                    <td>${certificateIssued.userId.fullName}</td>
-                    <td>${certificateIssued.collectorName}</td>
-                    <td>${certificateIssued.dateIssued}</td>
-                    <td>${certificateIssued.dateEdited}</td>
+                    <td>${escapeHtml(certificateIssued.issueId)}</td>
+                    <td>${escapeHtml(certificateIssued.studentId.studentName)}</td>
+                    <td>${escapeHtml(certificateIssued.userId.fullName)}</td>
+                    <td>${escapeHtml(certificateIssued.collectorName)}</td>
+                    <td>${escapeHtml(certificateIssued.dateIssued)}</td>
+                    <td>${escapeHtml(certificateIssued.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info"><i class="la la-pencil"></i></button>
-                    <button class="btn btn-sm btn-danger" data-certificateIssue-id="${certificateIssued.issueId}"><i class="la la-trash-o"></button>
+                    <button class="btn btn-sm btn-danger" data-certificateIssue-id="${escapeHtml(certificateIssued.issueId)}"><i class="la la-trash-o"></button>
                     </td>
                 `;
                 tableBody.appendChild(row);

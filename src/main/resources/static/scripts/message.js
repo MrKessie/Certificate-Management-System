@@ -35,7 +35,7 @@ function loadMessages() {
 
             messages.forEach(message => {
                 const senderName = message.sender.name;  // Get sender name dynamically
-                chatBox.innerHTML += `<div><strong>${senderName}:</strong> ${message.content}</div>`;
+                chatBox.innerHTML += `<div><strong>${escapeHtml(senderName)}:</strong> ${escapeHtml(message.content)}</div>`;
             });
 
             // Scroll to the bottom of the chat box

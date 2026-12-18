@@ -196,16 +196,16 @@ function displayResults(results) {
     results.forEach(result => {
         const row = document.createElement('tr');
         row.innerHTML = `
-            <td>${result.studentId || 'N/A'}</td>
-            <td>${result.exists ? 'Verified' : 'Not Found'}</td>
-            <td>${result.name || 'N/A'}</td>
-            <td>${result.programme || 'N/A'}</td>
-            <td>${result.department || 'N/A'}</td>
-            <td>${result.academicYear || 'N/A'}</td>
-            <td>${result.classHonours || 'N/A'}</td>
+            <td>${escapeHtml(result.studentId || 'N/A')}</td>
+            <td>${escapeHtml(result.exists ? 'Verified' : 'Not Found')}</td>
+            <td>${escapeHtml(result.name || 'N/A')}</td>
+            <td>${escapeHtml(result.programme || 'N/A')}</td>
+            <td>${escapeHtml(result.department || 'N/A')}</td>
+            <td>${escapeHtml(result.academicYear || 'N/A')}</td>
+            <td>${escapeHtml(result.classHonours || 'N/A')}</td>
             <td>
                 ${result.exists
-            ? `<a href="${result.viewLink}" class="btn btn-sm btn-primary" target="_blank">View</a>`
+            ? `<a href="${escapeHtml(result.viewLink)}" class="btn btn-sm btn-primary" target="_blank">View</a>`
             : result.message || 'N/A'}
             </td>
         `;
@@ -267,13 +267,13 @@ function printVerifiedCertificates() {
                   <tbody>
                   ${verifiedCertificates.map(cert => `
                   <tr>
-                    <td>${cert.studentId}</td>
+                    <td>${escapeHtml(cert.studentId)}</td>
                     <td>Found</td>
-                    <td>${cert.name}</td>
-                    <td>${cert.programme}</td>
-                    <td>${cert.department}</td>
-                    <td>${cert.academicYear}</td>
-                    <td>${cert.classHonours}</td>
+                    <td>${escapeHtml(cert.name)}</td>
+                    <td>${escapeHtml(cert.programme)}</td>
+                    <td>${escapeHtml(cert.department)}</td>
+                    <td>${escapeHtml(cert.academicYear)}</td>
+                    <td>${escapeHtml(cert.classHonours)}</td>
                   </tr>
                   `).join('')}
                   </tbody>

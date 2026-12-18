@@ -336,15 +336,15 @@ document.addEventListener("DOMContentLoaded", async function () {
             programmes.forEach(programme => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td class="programme-id">${programme.programmeId}</td>
-                    <td>${programme.programmeName}</td>
-                    <td>${programme.faculty.facultyName}</td>
-                    <td>${programme.department.departmentName}</td>
-                    <td>${programme.dateAdded}</td>
-                    <td>${programme.dateEdited}</td>
+                    <td class="programme-id">${escapeHtml(programme.programmeId)}</td>
+                    <td>${escapeHtml(programme.programmeName)}</td>
+                    <td>${escapeHtml(programme.faculty.facultyName)}</td>
+                    <td>${escapeHtml(programme.department.departmentName)}</td>
+                    <td>${escapeHtml(programme.dateAdded)}</td>
+                    <td>${escapeHtml(programme.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info"><i class="la la-pencil"></i></button>
-                    <button class="btn btn-sm btn-danger" data-programme-id="${programme.programmeId}"><i class="la la-trash-o"></i></button>
+                    <button class="btn btn-sm btn-danger" data-programme-id="${escapeHtml(programme.programmeId)}"><i class="la la-trash-o"></i></button>
                     </td>
                 `;
                 tableBody.appendChild(row);

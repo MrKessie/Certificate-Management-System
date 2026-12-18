@@ -261,19 +261,19 @@ document.addEventListener("DOMContentLoaded", async function () {
             certificates.forEach(certificate => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${certificate.certificateId}</td>
-                    <td>${certificate.studentId.studentId}</td>
-                    <td>${certificate.studentName}</td>
-                    <td>${certificate.academicYear.academicYear}</td>
-                    <td>${certificate.programme.programmeName}</td>
-                    <td>${certificate.department.departmentName}</td>
-                    <td>${certificate.graduateClass}</td>
-                    <td>${certificate.certificatePath}</td>
-                    <td>${certificate.dateAdded}</td>
-                    <td>${certificate.dateEdited}</td>
+                    <td>${escapeHtml(certificate.certificateId)}</td>
+                    <td>${escapeHtml(certificate.studentId.studentId)}</td>
+                    <td>${escapeHtml(certificate.studentName)}</td>
+                    <td>${escapeHtml(certificate.academicYear.academicYear)}</td>
+                    <td>${escapeHtml(certificate.programme.programmeName)}</td>
+                    <td>${escapeHtml(certificate.department.departmentName)}</td>
+                    <td>${escapeHtml(certificate.graduateClass)}</td>
+                    <td>${escapeHtml(certificate.certificatePath)}</td>
+                    <td>${escapeHtml(certificate.dateAdded)}</td>
+                    <td>${escapeHtml(certificate.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info" onclick="editFaculty(1)">Edit</button>
-                    <button class="btn btn-sm btn-danger" data-certificate-id="${certificate.certificateId}">Delete</button>
+                    <button class="btn btn-sm btn-danger" data-certificate-id="${escapeHtml(certificate.certificateId)}">Delete</button>
                     </td>
                 `;
                 tableBody.appendChild(row);

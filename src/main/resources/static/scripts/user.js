@@ -185,16 +185,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             users.forEach(user => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${user.userId}</td>
-                    <td>${user.fullName}</td>
-                    <td>${user.username}</td>
-                    <td>${user.gender}</td>
-                    <td>${user.role}</td>
-                    <td>${user.dateAdded}</td>
-                    <td>${user.dateEdited}</td>
+                    <td>${escapeHtml(user.userId)}</td>
+                    <td>${escapeHtml(user.fullName)}</td>
+                    <td>${escapeHtml(user.username)}</td>
+                    <td>${escapeHtml(user.gender)}</td>
+                    <td>${escapeHtml(user.role)}</td>
+                    <td>${escapeHtml(user.dateAdded)}</td>
+                    <td>${escapeHtml(user.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info"">Edit</button>
-                    <button class="btn btn-sm btn-danger" data-user-id="${user.userId}">Delete</button>
+                    <button class="btn btn-sm btn-danger" data-user-id="${escapeHtml(user.userId)}">Delete</button>
                     </td>
                 `;
                 tableBody.appendChild(row);

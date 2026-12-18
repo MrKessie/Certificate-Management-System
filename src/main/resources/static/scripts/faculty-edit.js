@@ -15,13 +15,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             faculties.forEach(faculty => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${faculty.facultyId}</td>
-                    <td>${faculty.facultyName}</td>
-                    <td>${faculty.dateAdded}</td>
-                    <td>${faculty.dateEdited}</td>
+                    <td>${escapeHtml(faculty.facultyId)}</td>
+                    <td>${escapeHtml(faculty.facultyName)}</td>
+                    <td>${escapeHtml(faculty.dateAdded)}</td>
+                    <td>${escapeHtml(faculty.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info" onclick="editFaculty(1)">Edit</button>
-                    <button class="btn btn-sm btn-danger" data-faculty-id="${faculty.facultyId}">Delete</button>
+                    <button class="btn btn-sm btn-danger" data-faculty-id="${escapeHtml(faculty.facultyId)}">Delete</button>
                     </td>
                 `;
                 tableBody.appendChild(row);

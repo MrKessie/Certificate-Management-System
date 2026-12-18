@@ -1,29 +1,78 @@
 package com.cms.Service;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.UUID;
 
+/**
+ * Stores certificate PDFs in a single folder (cms.storage.certificates-dir) and reads them back.
+ * File names are always generated here, never taken from the client, and lookups only use the
+ * last part of a stored path, so no request can reach a file outside that folder.
+ */
 @Service
 public class FileStorageService {
-    private final Path fileStorageLocation = Paths.get("path/to/your/xampp/htdocs").toAbsolutePath().normalize();
 
-    public String storeFile(MultipartFile file) {
-        try {
-            String fileName = UUID.randomUUID().toString() + "_" + file.getOriginalFilename();
-            Path targetLocation = fileStorageLocation.resolve(fileName);
-            Files.copy(file.getInputStream(), targetLocation);
-            return targetLocation.toString();
-        } catch (IOException ex) {
-            throw new RuntimeException("Could not store file " + file.getOriginalFilename(), ex);
+    /** Prefix kept in Certificate.certificatePath, so records written before this change still resolve. */
+    private static final String PATH_PREFIX = "certificates/";
+    private static final byte[] PDF_MAGIC = {'%', 'P', 'D', 'F', '-'};
+
+    private final Path storageDir;
+
+    public FileStorageService(@Value("${cms.storage.certificates-dir}") String storageDir) {
+        this.storageDir = Paths.get(storageDir).toAbsolutePath().normalize();
+    }
+
+    /**
+     * Saves an uploaded certificate and returns the path to store on the Certificate record.
+     *
+     * @throws IllegalArgumentException if the upload is empty or is not a PDF
+     */
+    public String storeCertificate(MultipartFile file) throws IOException {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("No certificate file was uploaded.");
+        }
+        if (!isPdf(file)) {
+            throw new IllegalArgumentException("The certificate file must be a PDF.");
+        }
+
+        Files.createDirectories(storageDir);
+        String fileName = UUID.randomUUID() + ".pdf";
+        Path target = storageDir.resolve(fileName);
+        try (InputStream in = file.getInputStream()) {
+            Files.copy(in, target);
+        }
+        return PATH_PREFIX + fileName;
+    }
+
+    /** Finds the file for a stored certificate path, if it exists inside the storage folder. */
+    public Optional<Path> resolveCertificate(String certificatePath) {
+        if (certificatePath == null || certificatePath.isBlank()) {
+            return Optional.empty();
+        }
+        Path fileName = Paths.get(certificatePath.replace('\\', '/')).getFileName();
+        if (fileName == null) {
+            return Optional.empty();
+        }
+        Path file = storageDir.resolve(fileName.toString()).normalize();
+        if (!file.startsWith(storageDir) || !Files.isRegularFile(file)) {
+            return Optional.empty();
+        }
+        return Optional.of(file);
+    }
+
+    private static boolean isPdf(MultipartFile file) throws IOException {
+        try (InputStream in = file.getInputStream()) {
+            byte[] header = in.readNBytes(PDF_MAGIC.length);
+            return Arrays.equals(header, PDF_MAGIC);
         }
     }
 }

@@ -70,6 +70,10 @@ public class CertificateService {
     }
 
 
+    public Optional<Certificate> findById(int certificateId) {
+        return certificateRepository.findById(certificateId);
+    }
+
     public Optional<Certificate> findByStudentId(Student studentId) {
         return certificateRepository.findByStudentId(studentId);
     }

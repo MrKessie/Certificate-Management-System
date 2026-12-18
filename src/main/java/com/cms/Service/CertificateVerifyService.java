@@ -73,7 +73,7 @@ public class CertificateVerifyService {
     }
 
 
-    public List<Map<String, Object>> verifyBulkCertificates(MultipartFile file) throws IOException {
+    public List<Map<String, Object>> verifyBulkCertificates(MultipartFile file, User currentUser) throws IOException {
         List<Map<String, Object>> results = new ArrayList<>();
 
         try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
@@ -82,7 +82,7 @@ public class CertificateVerifyService {
             for (Row row : sheet) {
 //                Cell cell = row.getCell(0);
                 int studentId = (int) row.getCell(0).getNumericCellValue();
-                int userId = (int) row.getCell(1).getNumericCellValue();
+                // Column 1 (user ID) is ignored: the record is always attributed to the logged-in user.
                 String employerName = row.getCell(2).getStringCellValue();
                 String organizationName = row.getCell(3).getStringCellValue();
 
@@ -102,21 +102,11 @@ public class CertificateVerifyService {
                         response.put("department", certificate.get().getDepartment().getDepartmentName());
                         response.put("academicYear", certificate.get().getAcademicYear().getAcademicYear());
                         response.put("classHonours", certificate.get().getGraduateClass());
-
-                        String relativePath = certificate.get().getCertificatePath();
-                        String baseUrl = "http://localhost/"; // Adjust as necessary
-                        String fullUrl = baseUrl + relativePath;
-                        response.put("viewLink", fullUrl);
+                        response.put("viewLink", "/certificate/file/" + certificate.get().getCertificateId());
 
 
                         CertificateVerify certificateVerify = new CertificateVerify();
-                        Optional<User> userOptional = Optional.ofNullable(userRepository.findById(userId));
-                        if (userOptional.isPresent()) {
-                            User user = userOptional.get();
-                            certificateVerify.setUserId(user);
-                        } else {
-                            throw new RuntimeException("User not found");
-                        }
+                        certificateVerify.setUserId(currentUser);
 
                         certificateVerify.setStudent(student.get());
                         certificateVerify.setEmployer(employerName);

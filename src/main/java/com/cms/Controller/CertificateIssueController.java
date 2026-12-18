@@ -107,7 +107,7 @@ public class CertificateIssueController {
                 response.put("department", certificate.get().getDepartment());
                 response.put("academicYear", certificate.get().getAcademicYear());
                 response.put("classHonours", certificate.get().getGraduateClass());
-                response.put("viewLink", "http://localhost/" + certificate.get().getCertificatePath());
+                response.put("viewLink", "/certificate/file/" + certificate.get().getCertificateId());
 
                 userActivityService.logActivity(currentUser, "CERTIFICATE_ISSUED",
                         "Certificate issued for student: " + studentId.getStudentId());
@@ -132,7 +132,9 @@ public class CertificateIssueController {
     @PostMapping("/bulk")
     public ResponseEntity<List<Map<String, Object>>> verifyBulkCertificates(@RequestParam("file") MultipartFile file) {
         try {
-            List<Map<String, Object>> results = certificateIssueService.issueBulkCertificates(file);
+            User currentUser = userService.findById(Integer.parseInt(
+                    SecurityContextHolder.getContext().getAuthentication().getName()));
+            List<Map<String, Object>> results = certificateIssueService.issueBulkCertificates(file, currentUser);
             return ResponseEntity.ok(results);
         } catch (Exception e) {
             e.printStackTrace(); // Log the error

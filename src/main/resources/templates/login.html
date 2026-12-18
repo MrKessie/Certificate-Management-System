@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
 <head>
+  <script src="/static/scripts/security.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login</title>
@@ -20,7 +21,7 @@
   <div class="right-side">
     <h4 class="text-center mb-4">CERTIFICATE MANAGEMENT SYSTEM</h4>
     <h4 class="text-center mb-4">Login</h4>
-    <form action="/perform_login" method="post" id="loginForm">
+    <form th:action="@{/perform_login}" method="post" id="loginForm">
       <div class="form-group">
         <label for="userId">User ID</label>
         <input type="text" class="form-control" id="userId" name="userId" placeholder="Enter your User ID" required>

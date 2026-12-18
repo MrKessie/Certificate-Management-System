@@ -14,11 +14,17 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 @Controller
 @RequestMapping("/certificate")
@@ -47,6 +53,9 @@ public class CertificateController {
 
     @Autowired
     UserActivityService userActivityService;
+
+    @Autowired
+    FileStorageService fileStorageService;
 
 
 
@@ -107,19 +116,17 @@ public class CertificateController {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(response);
         }
 
-        // Save file to XAMPP server
-        String uploadDir = "C:\\xampp\\htdocs\\certificates\\";
-        String originalFileName = certificateFile.getOriginalFilename();
-        String filePath = uploadDir + originalFileName;
-        String relativePath = "certificates/" + originalFileName;
-        File dest = new File(filePath);
-        if (!dest.getParentFile().exists()) {
-            dest.getParentFile().mkdirs();
+        // Save the file under a generated name in the configured storage folder
+        String relativePath;
+        try {
+            relativePath = fileStorageService.storeCertificate(certificateFile);
+        } catch (IllegalArgumentException e) {
+            response.put("status", "error");
+            response.put("message", e.getMessage());
+            userActivityService.logActivity(currentUser, "ADD_CERTIFICATE_FAILED",
+                    "Rejected certificate file for certificate: " + certificateId);
+            return ResponseEntity.badRequest().body(response);
         }
-        certificateFile.transferTo(dest);
-
-        // Log success
-        System.out.println("File saved successfully");
 
         // Save certificate record to database
         Certificate certificate = new Certificate();
@@ -187,6 +194,24 @@ public class CertificateController {
     @ResponseBody
     public List<Certificate> facultyList() {
         return certificateService.allCertificateLis();
+    }
+
+
+    //========== METHOD TO VIEW A CERTIFICATE PDF (logged-in users only) ==========
+    @GetMapping("/file/{certificateId}")
+    public ResponseEntity<Resource> viewCertificateFile(@PathVariable int certificateId) {
+        Optional<Path> file = certificateService.findById(certificateId)
+                .flatMap(certificate -> fileStorageService.resolveCertificate(certificate.getCertificatePath()));
+
+        if (file.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_PDF)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"certificate-" + certificateId + ".pdf\"")
+                .header("X-Content-Type-Options", "nosniff")
+                .body(new FileSystemResource(file.get()));
     }
 
 

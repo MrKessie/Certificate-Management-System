@@ -73,7 +73,7 @@ public class CertificateIssueService {
     }
 
 
-    public List<Map<String, Object>> issueBulkCertificates(MultipartFile file) throws IOException {
+    public List<Map<String, Object>> issueBulkCertificates(MultipartFile file, User currentUser) throws IOException {
         List<Map<String, Object>> results = new ArrayList<>();
 
         try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
@@ -82,7 +82,7 @@ public class CertificateIssueService {
             for (Row row : sheet) {
 //                Cell cell = row.getCell(0);
                 int studentId = (int) row.getCell(0).getNumericCellValue();
-                int userId = (int) row.getCell(1).getNumericCellValue();
+                // Column 1 (user ID) is ignored: the record is always attributed to the logged-in user.
                 String collectorName = row.getCell(2).getStringCellValue();
 
                 // Find the Student entity first
@@ -101,20 +101,10 @@ public class CertificateIssueService {
                         response.put("department", certificate.get().getDepartment().getDepartmentName());
                         response.put("academicYear", certificate.get().getAcademicYear().getAcademicYear());
                         response.put("classHonours", certificate.get().getGraduateClass());
-
-                        String relativePath = certificate.get().getCertificatePath();
-                        String baseUrl = "http://localhost/"; // Adjust as necessary
-                        String fullUrl = baseUrl + relativePath;
-                        response.put("viewLink", fullUrl);
+                        response.put("viewLink", "/certificate/file/" + certificate.get().getCertificateId());
 
                         CertificateIssue certificateIssue = new CertificateIssue();
-                        Optional<User> userOptional = Optional.ofNullable(userRepository.findById(userId));
-                        if (userOptional.isPresent()) {
-                            User user = userOptional.get();
-                            certificateIssue.setUserId(user);
-                        } else {
-                            throw new RuntimeException("User not found");
-                        }
+                        certificateIssue.setUserId(currentUser);
 //                        certificateIssue.setUserId(userRepository.findById(userId).orElseThrow());
                         certificateIssue.setStudentId(student.get());
                         certificateIssue.setCollectorName(collectorName);

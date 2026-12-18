@@ -14,16 +14,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             certificatesVerified.forEach(certificateVerified => {
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td>${certificateVerified.verificationId}</td>
-                    <td>${certificateVerified.student.studentName}</td>
-                    <td>${certificateVerified.userId.fullName}</td>
-                    <td>${certificateVerified.employer}</td>
-                    <td>${certificateVerified.organization}</td>
-                    <td>${certificateVerified.dateVerified}</td>
-                    <td>${certificateVerified.dateEdited}</td>
+                    <td>${escapeHtml(certificateVerified.verificationId)}</td>
+                    <td>${escapeHtml(certificateVerified.student.studentName)}</td>
+                    <td>${escapeHtml(certificateVerified.userId.fullName)}</td>
+                    <td>${escapeHtml(certificateVerified.employer)}</td>
+                    <td>${escapeHtml(certificateVerified.organization)}</td>
+                    <td>${escapeHtml(certificateVerified.dateVerified)}</td>
+                    <td>${escapeHtml(certificateVerified.dateEdited)}</td>
                     <td>
                     <button class="btn btn-sm btn-info"><i class="la la-pencil"></i></button>
-                    <button class="btn btn-sm btn-danger" data-certificateVerified-id="${certificatesVerified.verificationId}"><i class="la la-trash-o"></button>
+                    <button class="btn btn-sm btn-danger" data-certificateVerified-id="${escapeHtml(certificatesVerified.verificationId)}"><i class="la la-trash-o"></button>
                     </td>
                 `;
                 tableBody.appendChild(row);

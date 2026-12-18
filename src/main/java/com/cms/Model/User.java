@@ -1,6 +1,7 @@
 package com.cms.Model;
 
 import com.cms.Enum.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -31,6 +32,7 @@ public class User {
     private int status;
 
     @Column(nullable = false)
+    @JsonIgnore // never send the password hash to the browser
     private String password;
 
 
