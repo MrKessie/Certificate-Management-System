@@ -1,6 +1,5 @@
 package com.cms.Service;
 
-import com.cms.Model.Department;
 import com.cms.Model.Student;
 
 import java.util.List;

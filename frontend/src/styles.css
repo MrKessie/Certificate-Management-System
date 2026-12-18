@@ -42,6 +42,10 @@ body { background: var(--cms-bg); font-size: 0.925rem; }
   --bs-btn-active-border-color: var(--cms-accent-dark);
 }
 .pagination { --bs-pagination-active-bg: var(--cms-accent); --bs-pagination-active-border-color: var(--cms-accent); --bs-pagination-color: var(--cms-accent); }
+/* react-select (see components/SelectInput.jsx) */
+.cms-select-wrap { position: relative; }
+.cms-select-required { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; opacity: 0; pointer-events: none; border: 0; padding: 0; }
+.page-size-select { width: 80px; }
 .form-control:focus, .form-select:focus { border-color: #b9b7fc; box-shadow: 0 0 0 .2rem rgba(117, 113, 249, .2); }
 
 .full-center { min-height: 100vh; display: grid; place-items: center; }

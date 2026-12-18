@@ -8,7 +8,6 @@ import com.cms.Service.AcademicYearImportResult;
 import com.cms.Service.AcademicYearService;
 import com.cms.Service.UserActivityService;
 import com.cms.Service.UserService;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

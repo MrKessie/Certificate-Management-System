@@ -6,7 +6,6 @@ import jakarta.persistence.*;
 
 import java.awt.*;
 
-import java.sql.Timestamp;
 import java.time.LocalDateTime;
 
 @Entity

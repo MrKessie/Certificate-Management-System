@@ -1,8 +1,6 @@
 package com.cms.Service;
 
-import com.cms.Model.Department;
 import com.cms.Model.Faculty;
-import com.cms.Model.User;
 import com.cms.Repository.FacultyRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.apache.poi.ss.usermodel.*;

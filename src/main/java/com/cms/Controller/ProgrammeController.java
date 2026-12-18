@@ -6,7 +6,6 @@ import com.cms.Model.Faculty;
 import com.cms.Model.Programme;
 import com.cms.Model.User;
 import com.cms.Service.*;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

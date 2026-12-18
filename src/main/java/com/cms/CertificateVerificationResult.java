@@ -3,7 +3,6 @@ package com.cms;
 import com.cms.Model.AcademicYear;
 import com.cms.Model.Department;
 import com.cms.Model.Programme;
-import com.cms.Model.Student;
 
 public class CertificateVerificationResult {
     private int studentId;

@@ -1,6 +1,5 @@
 package com.cms.Service;
 
-import com.cms.CertificateVerificationResult;
 import com.cms.Model.*;
 import com.cms.Repository.CertificateIssueRepository;
 import com.cms.Repository.CertificateRepository;

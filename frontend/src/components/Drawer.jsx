@@ -34,7 +34,9 @@ export default function Drawer({ show, title, onClose, children, size = '' }) {
   useEffect(() => {
     if (!show) return undefined;
     const onKey = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('.swal2-container')) onClose();
+      // Escape closes the drawer, unless an alert is showing or a dropdown inside used it to close its menu
+      if (e.key === 'Escape' && !e.defaultPrevented
+          && !document.querySelector('.swal2-container, .cms-select__menu')) onClose();
       if (e.key === 'Tab') trapFocus(e, panelRef.current);
     };
     document.addEventListener('keydown', onKey);

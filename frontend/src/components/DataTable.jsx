@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import SelectInput from './SelectInput';
 
 /**
  * Client-side table with search, column sorting and paging.
@@ -61,14 +62,20 @@ export default function DataTable({
   return (
     <div className="data-table">
       <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-        <label className="d-flex align-items-center gap-2 mb-0 text-muted small">
+        <div className="d-flex align-items-center gap-2 text-muted small">
           Show
-          <select className="form-select form-select-sm w-auto" value={pageSize}
-                  onChange={(e) => { setPageSize(Number(e.target.value)); setPage(0); }}>
-            {pageSizes.map((n) => <option key={n} value={n}>{n}</option>)}
-          </select>
+          <div className="page-size-select">
+            <SelectInput
+              ariaLabel="Entries per page"
+              size="sm"
+              searchable={false}
+              options={pageSizes.map((n) => ({ value: n, label: String(n) }))}
+              value={pageSize}
+              onChange={(value) => { setPageSize(Number(value)); setPage(0); }}
+            />
+          </div>
           entries
-        </label>
+        </div>
         <div className="search-box">
           <i className="bi bi-search" />
           <input type="search" className="form-control form-control-sm" placeholder="Search…"

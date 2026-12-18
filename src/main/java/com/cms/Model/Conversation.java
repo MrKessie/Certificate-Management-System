@@ -3,8 +3,6 @@ package com.cms.Model;
 import com.cms.Enum.ConversationStatus;
 import jakarta.persistence.*;
 
-import java.sql.Timestamp;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity

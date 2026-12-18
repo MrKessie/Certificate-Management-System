@@ -1,4 +1,5 @@
 // Small presentational building blocks shared by the pages.
+import SelectInput from './SelectInput';
 
 export function PageHeader({ title, trail = [], actions }) {
   return (
@@ -36,16 +37,24 @@ export function Card({ title, actions, children, className = '' }) {
   );
 }
 
-/** Text, number, password, date, file or select input with a label. */
+/**
+ * Text, number, password, date, file or select input with a label.
+ * Selects use react-select; onChange still receives { target: { value } } so callers treat every type alike.
+ */
 export function Field({ label, id, type = 'text', options, placeholder, hint, className = 'mb-3', ...props }) {
   return (
     <div className={className}>
       <label htmlFor={id} className="form-label">{label}</label>
       {type === 'select' ? (
-        <select id={id} className="form-select" {...props}>
-          <option value="">{placeholder || `Select ${label}`}</option>
-          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
+        <SelectInput
+          inputId={id}
+          options={options}
+          value={props.value}
+          onChange={(value) => props.onChange?.({ target: { value } })}
+          placeholder={placeholder || `Select ${label}`}
+          required={props.required}
+          disabled={props.disabled || props.readOnly}
+        />
       ) : (
         <input id={id} type={type} className="form-control" placeholder={placeholder} {...props} />
       )}

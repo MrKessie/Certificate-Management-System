@@ -1,11 +1,8 @@
 package com.cms.Service;
 
 import com.cms.Model.AcademicYear;
-import com.cms.Model.Department;
-import com.cms.Model.Faculty;
 import com.cms.Repository.AcademicYearRepository;
 import org.apache.poi.ss.usermodel.*;
-import org.hibernate.mapping.Column;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
