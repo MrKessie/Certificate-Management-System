@@ -9,7 +9,7 @@ import { extractCertificateDetails } from '../pdfExtract';
 import DataTable from '../components/DataTable';
 import Drawer from '../components/Drawer';
 import { escapeHtml, useLookups } from '../components/EntityPage';
-import { Card, Field, IconButton, PageHeader, SubmitButton } from '../components/ui';
+import { Card, Field, IconButton, PageHeader, StatTiles, SubmitButton } from '../components/ui';
 import CertificateStatusDrawer from '../components/CertificateStatusDrawer';
 import SelectInput from '../components/SelectInput';
 import { certificateStatuses, CertificateStatusBadge, statusLabel } from '../certificateStatus';
@@ -21,6 +21,12 @@ const emptyForm = {
 };
 
 const sameText = (a, b) => a.replace(/\s+/g, ' ').trim().toLowerCase() === b.replace(/\s+/g, ' ').trim().toLowerCase();
+
+// The filter value for the three stages before a certificate is ready
+const IN_PROGRESS = 'IN_PROGRESS';
+const matchesStatus = (filter) => (r) => (filter === IN_PROGRESS
+  ? ['REQUESTED', 'PRINTED', 'SIGNED'].includes(r.status)
+  : r.status === filter);
 
 export default function CertificatesPage() {
   const { user } = useAuth();
@@ -190,11 +196,30 @@ export default function CertificatesPage() {
   ], [user.isAdmin, base]);
 
   const shownRows = useMemo(
-    () => (statusFilter ? (rows || []).filter((r) => r.status === statusFilter) : rows),
+    () => (statusFilter ? (rows || []).filter(matchesStatus(statusFilter)) : rows),
     [rows, statusFilter],
   );
+  const countOf = (filter) => (rows || []).filter(matchesStatus(filter)).length;
   const statusOptions = [{ value: '', label: 'All statuses' },
-    ...certificateStatuses.map((s) => ({ value: s.value, label: `${s.label} (${(rows || []).filter((r) => r.status === s.value).length})` }))];
+    { value: IN_PROGRESS, label: `Being prepared (${countOf(IN_PROGRESS)})` },
+    ...certificateStatuses.map((s) => ({ value: s.value, label: `${s.label} (${countOf(s.value)})` }))];
+
+  // Summary tiles; clicking one filters the table (clicking it again shows everything)
+  const total = rows?.length || 0;
+  const share = (n) => (total ? `${Math.round((n / total) * 100)}% of all certificates` : null);
+  const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const addedThisMonth = (rows || []).filter((r) => r.dateAdded && new Date(r.dateAdded) >= monthStart).length;
+  const toggle = (value) => () => setStatusFilter((f) => (f === value ? '' : value));
+  const stats = [
+    { label: 'All certificates', value: total, icon: 'bi-file-earmark-pdf', note: `${addedThisMonth.toLocaleString()} added this month`,
+      onClick: () => setStatusFilter(''), active: !statusFilter },
+    { label: 'Being prepared', value: countOf(IN_PROGRESS), icon: 'bi-hourglass-split', tone: 'info',
+      note: 'Requested, printed or signed', onClick: toggle(IN_PROGRESS), active: statusFilter === IN_PROGRESS },
+    { label: 'Ready for collection', value: countOf('READY'), icon: 'bi-bell', tone: 'warning',
+      note: share(countOf('READY')), onClick: toggle('READY'), active: statusFilter === 'READY' },
+    { label: 'Collected', value: countOf('COLLECTED'), icon: 'bi-check2-circle', tone: 'success',
+      note: share(countOf('COLLECTED')), onClick: toggle('COLLECTED'), active: statusFilter === 'COLLECTED' },
+  ];
 
   const options = {
     programmes: lookups.programmes.map((p) => ({ value: String(p.programmeId), label: p.programmeName })),
@@ -221,6 +246,8 @@ export default function CertificatesPage() {
           </>
         )}
       />
+
+      {!error && <StatTiles stats={stats} loading={loading} />}
 
       <Card title="All Certificates" actions={(
         <div className="status-filter">

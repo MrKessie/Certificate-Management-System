@@ -7,7 +7,9 @@ import com.cms.Service.*;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Totals shown on the dashboard of the React app (available to every signed-in user). */
@@ -24,12 +26,14 @@ public class DashboardController {
     private final CertificateIssueService certificateIssueService;
     private final UserService userService;
     private final CertificateRepository certificateRepository;
+    private final ReportService reportService;
 
     public DashboardController(AcademicYearService academicYearService, FacultyService facultyService, DepartmentService departmentService,
                                StudentService studentService, CertificateService certificateService, ProgrammeService programmeService,
                                CertificateVerifyService certificateVerifyService, CertificateIssueService certificateIssueService, UserService userService,
-                               CertificateRepository certificateRepository) {
+                               CertificateRepository certificateRepository, ReportService reportService) {
         this.certificateRepository = certificateRepository;
+        this.reportService = reportService;
         this.academicYearService = academicYearService;
         this.facultyService = facultyService;
         this.departmentService = departmentService;
@@ -64,6 +68,10 @@ public class DashboardController {
         stats.put("statusCounts", byStatus);
         stats.put("readyForCollection", byStatus.get(CertificateStatus.READY.name()));
         stats.put("inProgress", total - byStatus.get(CertificateStatus.READY.name()) - byStatus.get(CertificateStatus.COLLECTED.name()));
+        // Activity over the last 12 months, for the dashboard charts
+        LocalDate today = LocalDate.now();
+        Map<String, Object> summary = reportService.summary(today.withDayOfMonth(1).minusMonths(11), today);
+        stats.put("monthly", summary == null ? List.of() : summary.getOrDefault("monthly", List.of()));
         return stats;
     }
 }

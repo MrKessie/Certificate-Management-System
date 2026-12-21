@@ -5,7 +5,21 @@ import { alertError, alertSuccess, confirmDelete, useFetch } from '../utils';
 import DataTable from './DataTable';
 import SignaturePad from './SignaturePad';
 import { escapeHtml } from './EntityPage';
-import { Card, Field, IconButton, PageHeader, StatusBadge, SubmitButton } from './ui';
+import { Card, Field, IconButton, PageHeader, StatTiles, StatusBadge, SubmitButton } from './ui';
+import Chart, { countBy, lastMonths } from './Chart';
+
+/** Records per month over the last 12 months (config.chart: { title, unit, dateOf }). */
+function MonthlyChart({ chart, rows }) {
+  const months = useMemo(() => lastMonths(12), []);
+  const counts = useMemo(() => countBy(months, rows, chart.dateOf), [months, rows, chart]);
+  const total = counts.reduce((a, b) => a + b, 0);
+  return (
+    <Card title={chart.title} actions={<span className="text-muted small">{total.toLocaleString()} in 12 months</span>}>
+      <Chart series={[{ name: chart.name, data: counts }]} categories={months.map((m) => m.label)} height={240}
+             unit={chart.unit} ariaLabel={`${chart.title}, per month`} />
+    </Card>
+  );
+}
 
 /**
  * Shared page for issuing and verifying certificates: the single form with a signature,
@@ -20,9 +34,15 @@ export default function CertificateActionPage({ config }) {
     <>
       <PageHeader title={config.title} trail={['Certificates', config.title]} />
 
+      {!records.error && config.stats && (
+        <StatTiles stats={config.stats(records.data || [], user)} loading={records.loading} />
+      )}
+
       {mode === 'single'
         ? <SingleForm config={config} onSaved={records.reload} onSwitch={() => setMode('bulk')} />
         : <BulkForm config={config} onSaved={records.reload} onSwitch={() => setMode('single')} />}
+
+      {config.chart && records.data?.length > 0 && <MonthlyChart chart={config.chart} rows={records.data} />}
 
       <RecordsTable config={config} records={records} isAdmin={user.isAdmin} />
     </>

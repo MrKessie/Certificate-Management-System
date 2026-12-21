@@ -4,6 +4,22 @@ import { api } from '../api/endpoints';
 import { formatDate, useFetch } from '../utils';
 import DataTable from '../components/DataTable';
 import { Card, PageHeader } from '../components/ui';
+import Chart, { countBy, lastDays } from '../components/Chart';
+
+function LookupsChart({ rows }) {
+  const days = useMemo(() => lastDays(30), []);
+  const found = useMemo(() => countBy(days, rows, (r) => r.checkedAt, true, (r) => r.found), [days, rows]);
+  const missing = useMemo(() => countBy(days, rows, (r) => r.checkedAt, true, (r) => !r.found), [days, rows]);
+  const total = found.reduce((a, b) => a + b, 0) + missing.reduce((a, b) => a + b, 0);
+
+  return (
+    <Card title="Lookups in the last 30 days" actions={<span className="text-muted small">{total.toLocaleString()} in total</span>}>
+      <Chart stacked height={260} unit="lookups" categories={days.map((d) => d.label)}
+             series={[{ name: 'Found', data: found }, { name: 'Not found', data: missing }]}
+             ariaLabel="Online lookups per day over the last 30 days, found and not found" />
+    </Card>
+  );
+}
 
 /** Every lookup made on the public verification page. */
 export default function OnlineVerificationsPage() {
@@ -29,6 +45,7 @@ export default function OnlineVerificationsPage() {
   return (
     <>
       <PageHeader title="Online checks" trail={['Reports', 'Online checks']} />
+      {!loading && !error && rows?.length > 0 && <LookupsChart rows={rows} />}
       <Card title="Lookups on the public verification page">
         <p className="text-muted small">
           Employers check certificates at <a href="/verify" target="_blank" rel="noreferrer">/verify</a> by typing the code

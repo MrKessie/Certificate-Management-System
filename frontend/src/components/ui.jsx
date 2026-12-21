@@ -83,3 +83,40 @@ export function IconButton({ icon, label, variant = 'outline-secondary', ...prop
 export function StatusBadge({ ok, children }) {
   return <span className={`badge rounded-pill ${ok ? 'text-bg-success' : 'text-bg-danger'}`}>{children}</span>;
 }
+
+/**
+ * A row of summary tiles above a page's table.
+ * stats: [{ label, value, icon?, note?, tone?: 'accent'|'success'|'warning'|'danger'|'info', onClick?, active? }]
+ * Numbers are formatted; text values (e.g. a name) are shown as they are. While loading, values show a placeholder.
+ */
+export function StatTiles({ stats, loading = false }) {
+  if (!stats?.length) return null;
+  return (
+    <div className="row g-3 mb-4 stat-tiles">
+      {stats.map((s) => {
+        const value = typeof s.value === 'number' ? s.value.toLocaleString() : (s.value || '—');
+        const body = (
+          <>
+            {s.icon && <span className={`stat-tile-icon tone-${s.tone || 'accent'}`}><i className={`bi ${s.icon}`} /></span>}
+            <span className="stat-tile-text">
+              <span className="stat-tile-label">{s.label}</span>
+              <span className={`stat-tile-value${typeof s.value === 'number' ? '' : ' is-text'}`} title={typeof s.value === 'string' ? s.value : undefined}>
+                {loading ? <span className="placeholder col-6 rounded" /> : value}
+              </span>
+              {s.note && !loading && <span className="stat-tile-note">{s.note}</span>}
+            </span>
+          </>
+        );
+        return (
+          <div key={s.label} className="col-sm-6 col-xl">
+            {s.onClick ? (
+              <button type="button" className={`stat-tile stat-tile-button${s.active ? ' active' : ''}`} onClick={s.onClick} aria-pressed={!!s.active}>
+                {body}
+              </button>
+            ) : <div className="stat-tile">{body}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}

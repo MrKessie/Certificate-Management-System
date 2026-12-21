@@ -13,6 +13,26 @@ const programmeOptions = (l, v) => l.programmes
   .map((p) => ({ value: String(p.programmeId), label: p.programmeName }));
 const academicYearOptions = (l) => l.academicYears.map((a) => ({ value: String(a.id), label: a.academicYear }));
 
+// ---------- Stat tile helpers ----------
+const plural = (n, one, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
+/** Counts rows per key: [[key, count]] sorted largest first. */
+function tally(rows, keyOf) {
+  const counts = new Map();
+  rows.forEach((r) => { const k = keyOf(r); if (k != null && k !== '') counts.set(k, (counts.get(k) || 0) + 1); });
+  return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+}
+/** The largest group as a tile: name as the value, its count as the note. */
+const topTile = (label, entries, unit, icon) => ({
+  label, icon, tone: 'info',
+  value: entries[0]?.[0] ?? '—',
+  note: entries[0] ? plural(entries[0][1], unit) : 'Nothing to count yet',
+});
+const addedThisYear = (rows) => {
+  const year = new Date().getFullYear();
+  return rows.filter((r) => r.dateAdded && new Date(r.dateAdded).getFullYear() === year).length;
+};
+const studentsLookup = { students: api.student.list };
+
 const dateColumn = { key: 'dateAdded', label: 'Date Added', render: (r) => formatDate(r.dateAdded) };
 
 const academicYears = {
@@ -28,6 +48,18 @@ const academicYears = {
   labelOf: (r) => r.academicYear,
   defaultSort: { key: 'academicYear', dir: 'desc' },
   fields: [{ name: 'academicYear', label: 'Academic Year', placeholder: 'e.g. 2023/2024', wide: true }],
+  statsLookups: studentsLookup,
+  stats: (rows, { students }) => {
+    const latest = [...rows].sort((a, b) => String(b.academicYear).localeCompare(String(a.academicYear)))[0];
+    const inLatest = latest ? students.filter((st) => st.academicYear?.id === latest.id).length : 0;
+    return [
+      { label: 'Academic years', value: rows.length, icon: 'bi-calendar3' },
+      { label: 'Latest year', value: latest?.academicYear ?? '—', icon: 'bi-calendar-check', tone: 'success',
+        note: latest ? `${plural(inLatest, 'student')} enrolled` : null },
+      topTile('Year with the most students', tally(students, (st) => st.academicYear?.academicYear), 'student', 'bi-people'),
+      { label: 'Added this year', value: addedThisYear(rows), icon: 'bi-plus-circle', tone: 'warning' },
+    ];
+  },
   columns: [
     { key: 'id', label: 'ID' },
     { key: 'academicYear', label: 'Academic Year' },
@@ -56,6 +88,14 @@ const faculties = {
   fields: [
     { name: 'facultyId', label: 'Faculty ID', type: 'number' },
     { name: 'facultyName', label: 'Faculty Name' },
+  ],
+  statsLookups: { departments: api.department.options, programmes: api.programme.options, ...studentsLookup },
+  stats: (rows, { departments, programmes, students }) => [
+    { label: 'Faculties', value: rows.length, icon: 'bi-bank' },
+    { label: 'Departments', value: departments.length, icon: 'bi-diagram-3', tone: 'success',
+      note: rows.length ? `About ${Math.round(departments.length / rows.length)} per faculty` : null },
+    { label: 'Programmes', value: programmes.length, icon: 'bi-journal-bookmark', tone: 'warning' },
+    topTile('Largest faculty', tally(students, (st) => st.faculty?.facultyName), 'student', 'bi-people'),
   ],
   columns: [
     { key: 'facultyId', label: 'Faculty ID' },
@@ -88,6 +128,18 @@ const departments = {
     { name: 'departmentName', label: 'Department Name' },
     { name: 'faculty', label: 'Faculty', type: 'select', options: facultyOptions, wide: true },
   ],
+  statsLookups: { programmes: api.programme.options, ...studentsLookup },
+  stats: (rows, { programmes, students }) => {
+    const withProgrammes = new Set(programmes.map((p) => p.department?.departmentId));
+    const empty = rows.filter((d) => !withProgrammes.has(d.departmentId)).length;
+    return [
+      { label: 'Departments', value: rows.length, icon: 'bi-diagram-3' },
+      { label: 'Faculties covered', value: new Set(rows.map((d) => d.faculty?.facultyId)).size, icon: 'bi-bank', tone: 'success' },
+      { label: 'Without programmes', value: empty, icon: 'bi-exclamation-circle', tone: empty ? 'warning' : 'success',
+        note: empty ? 'Add programmes to these departments' : 'Every department has a programme' },
+      topTile('Largest department', tally(students, (st) => st.department?.departmentName), 'student', 'bi-people'),
+    ];
+  },
   columns: [
     { key: 'departmentId', label: 'Department ID' },
     { key: 'departmentName', label: 'Department Name' },
@@ -125,6 +177,17 @@ const programmes = {
     { name: 'faculty', label: 'Faculty', type: 'select', options: facultyOptions, resets: ['department'] },
     { name: 'department', label: 'Department', type: 'select', options: departmentOptions },
   ],
+  statsLookups: studentsLookup,
+  stats: (rows, { students }) => {
+    const enrolled = new Set(students.map((st) => st.programme?.programmeId));
+    const empty = rows.filter((p) => !enrolled.has(p.programmeId)).length;
+    return [
+      { label: 'Programmes', value: rows.length, icon: 'bi-journal-bookmark' },
+      { label: 'Departments offering them', value: new Set(rows.map((p) => p.department?.departmentId)).size, icon: 'bi-diagram-3', tone: 'success' },
+      { label: 'With no students', value: empty, icon: 'bi-person-dash', tone: empty ? 'warning' : 'success' },
+      topTile('Most popular programme', tally(students, (st) => st.programme?.programmeName), 'student', 'bi-people'),
+    ];
+  },
   columns: [
     { key: 'programmeId', label: 'Programme ID' },
     { key: 'programmeName', label: 'Programme Name' },
@@ -177,6 +240,20 @@ const students = {
     { name: 'email', label: 'Email (optional)', type: 'email', required: false, maxLength: 120, hint: 'For “certificate ready” messages.' },
     { name: 'phone', label: 'Phone (optional)', type: 'tel', required: false, maxLength: 30, hint: 'For SMS.' },
   ],
+  statsLookups: { certificates: api.certificate.list },
+  stats: (rows, { certificates }) => {
+    const withCertificate = new Set(certificates.map((c) => c.studentId?.studentId));
+    const has = rows.filter((st) => withCertificate.has(st.studentId)).length;
+    const reachable = rows.filter((st) => st.email || st.phone).length;
+    const pct = (n) => (rows.length ? `${Math.round((n / rows.length) * 100)}% of students` : null);
+    return [
+      { label: 'Students', value: rows.length, icon: 'bi-mortarboard' },
+      { label: 'With a certificate', value: has, icon: 'bi-file-earmark-check', tone: 'success', note: pct(has) },
+      { label: 'Awaiting a certificate', value: rows.length - has, icon: 'bi-hourglass-split', tone: 'warning', note: pct(rows.length - has) },
+      { label: 'Can be notified', value: reachable, icon: 'bi-envelope', tone: 'info',
+        note: rows.length ? `${pct(reachable)} have an email or phone` : null },
+    ];
+  },
   columns: [
     {
       key: 'studentId', label: 'Student ID',

@@ -99,6 +99,21 @@ const users = {
     },
     { key: 'dateAdded', label: 'Date Added', render: (r) => formatDate(r.dateAdded) },
   ],
+  stats: (rows) => {
+    const locked = rows.filter(isLocked).length;
+    const twoFactor = rows.filter((r) => r.twoFactorEnabled).length;
+    const temporary = rows.filter((r) => r.mustChangePassword).length;
+    return [
+      { label: 'Users', value: rows.length, icon: 'bi-people',
+        note: `${rows.filter((r) => r.role === 'ROLE_ADMIN').length} admin, ${rows.filter((r) => r.role === 'ROLE_CLIENT').length} client` },
+      { label: 'Two-factor sign-in on', value: twoFactor, icon: 'bi-shield-check', tone: 'success',
+        note: rows.length ? `${Math.round((twoFactor / rows.length) * 100)}% of users` : null },
+      { label: 'Temporary passwords', value: temporary, icon: 'bi-key', tone: temporary ? 'warning' : 'success',
+        note: temporary ? 'Not signed in since it was set' : 'Everyone has chosen a password' },
+      { label: 'Locked accounts', value: locked, icon: 'bi-lock', tone: locked ? 'danger' : 'success',
+        note: locked ? 'Unlock them from the table' : 'None locked' },
+    ];
+  },
   extraActions: (row, refresh) => (
     <>
       <IconButton icon="bi-key" label="Reset password" variant="outline-primary" onClick={() => resetPassword(row, refresh)} />

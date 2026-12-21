@@ -1,8 +1,65 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../auth';
 import { api } from '../api/endpoints';
 import { useFetch } from '../utils';
-import { PageHeader } from '../components/ui';
+import { Card, PageHeader } from '../components/ui';
+import Chart from '../components/Chart';
+import { certificateStatuses } from '../certificateStatus';
+
+const monthName = (ym, long) => new Date(`${ym}-01T00:00:00`).toLocaleDateString(undefined,
+  long ? { month: 'long', year: 'numeric' } : { month: 'short' });
+
+const trendSeries = [
+  { key: 'certificatesAdded', name: 'Added' },
+  { key: 'issued', name: 'Collected' },
+];
+
+function DashboardCharts({ stats }) {
+  const [table, setTable] = useState(false);
+  const monthly = stats.monthly || [];
+  const counts = stats.statusCounts || {};
+  if (!stats.statusCounts) return null;
+
+  return (
+    <div className="row g-4 mt-1">
+      <div className="col-xl-7">
+        <Card title="Certificates over the last 12 months" actions={(
+          <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setTable((t) => !t)} aria-pressed={table}>
+            <i className={`bi ${table ? 'bi-graph-up' : 'bi-table'} me-1`} />{table ? 'Show chart' : 'Show table'}
+          </button>
+        )}>
+          {table ? (
+            <div className="table-responsive">
+              <table className="table table-sm mb-0">
+                <thead><tr><th>Month</th>{trendSeries.map((s) => <th key={s.key} className="text-end">{s.name}</th>)}</tr></thead>
+                <tbody>
+                  {monthly.map((m) => (
+                    <tr key={m.month}><td>{monthName(m.month, true)}</td>
+                      {trendSeries.map((s) => <td key={s.key} className="text-end">{(m[s.key] ?? 0).toLocaleString()}</td>)}</tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <Chart type="line" height={280} unit="certificates"
+                   categories={monthly.map((m) => monthName(m.month))}
+                   series={trendSeries.map((s) => ({ name: s.name, data: monthly.map((m) => m[s.key] ?? 0) }))}
+                   ariaLabel="Certificates added and collected per month over the last 12 months" />
+          )}
+        </Card>
+      </div>
+      <div className="col-xl-5">
+        <Card title="Where the certificates are now">
+          <Chart horizontal valueLabels height={280} unit="certificates"
+                 categories={certificateStatuses.map((s) => s.label)}
+                 series={[{ name: 'Certificates', data: certificateStatuses.map((s) => counts[s.value] ?? 0) }]}
+                 ariaLabel="Certificates by status" />
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 const adminCards = [
   { key: 'readyForCollection', label: 'Ready for Collection', icon: 'bi-bell', gradient: 'gradient-4', to: '/admin/certificates' },
@@ -57,6 +114,7 @@ export default function DashboardPage() {
           );
         })}
       </div>
+      {!loading && !error && <DashboardCharts stats={stats} />}
     </>
   );
 }

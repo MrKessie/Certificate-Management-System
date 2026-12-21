@@ -1,9 +1,41 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { api } from '../api/endpoints';
 import { request } from '../api/client';
 import { alertError, downloadResponse, formatDate, useFetch } from '../utils';
 import DataTable from '../components/DataTable';
 import { Card, Field, PageHeader, SubmitButton } from '../components/ui';
+import Chart, { countBy, lastDays } from '../components/Chart';
+
+/** Daily activity for the last 30 days and the actions recorded most often. */
+function ActivityCharts({ rows }) {
+  const days = useMemo(() => lastDays(30), []);
+  const perDay = useMemo(() => countBy(days, rows, (r) => r.timestamp, true), [days, rows]);
+  const topActions = useMemo(() => {
+    const counts = {};
+    rows.forEach((r) => { counts[r.action] = (counts[r.action] || 0) + 1; });
+    return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [rows]);
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="row g-4">
+      <div className="col-xl-7">
+        <Card title="Activity in the last 30 days">
+          <Chart series={[{ name: 'Actions', data: perDay }]} categories={days.map((d) => d.label)} height={260}
+                 unit="actions" ariaLabel="Actions recorded per day over the last 30 days" />
+        </Card>
+      </div>
+      <div className="col-xl-5">
+        <Card title="Most common actions">
+          <Chart horizontal valueLabels height={60 + topActions.length * 34} unit="times"
+                 series={[{ name: 'Recorded', data: topActions.map(([, n]) => n) }]}
+                 categories={topActions.map(([a]) => a)} ariaLabel="The actions recorded most often" />
+          <p className="chart-note">All time. The table below lists every action.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}
 
 const columns = [
   { key: 'id', label: 'ID' },
@@ -58,6 +90,8 @@ export default function UserActivityPage() {
           </div>
         </form>
       </Card>
+
+      {!loading && !error && rows && <ActivityCharts rows={rows} />}
 
       <Card title="Activity Log">
         <DataTable columns={columns} rows={rows} rowKey={(r) => r.id} loading={loading} error={error}

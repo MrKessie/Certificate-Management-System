@@ -5,7 +5,7 @@ import { del, postForm, putJson, request } from '../api/client';
 import { alertError, alertSuccess, confirmDelete, useFetch } from '../utils';
 import DataTable from './DataTable';
 import Drawer from './Drawer';
-import { Card, Field, IconButton, PageHeader, SubmitButton } from './ui';
+import { Card, Field, IconButton, PageHeader, StatTiles, SubmitButton } from './ui';
 
 /** Loads several option lists at once: { name: url } -> { name: [] }. */
 export function useLookups(urls) {
@@ -119,12 +119,15 @@ export default function EntityPage({ config }) {
   const { user } = useAuth();
   const { data: rows, loading, error, reload } = useFetch(config.listUrl);
   const [lookups, reloadLookups] = useLookups(config.lookups || {});
+  // Extra lists the stat tiles need (e.g. students, to count them per faculty)
+  const [statsData, reloadStatsData] = useLookups(config.statsLookups || {});
+  const stats = useMemo(() => (config.stats ? config.stats(rows || [], statsData) : null), [config, rows, statsData]);
   const [drawer, setDrawer] = useState(null); // which drawer is open: 'add' | 'import' | 'edit'
   const [values, setValues] = useState(emptyValues(config.fields));
   const [busy, setBusy] = useState(false);
 
   const close = useCallback(() => setDrawer(null), []);
-  const refresh = () => { reload(); reloadLookups(); };
+  const refresh = () => { reload(); reloadLookups(); reloadStatsData(); };
 
   const openAdd = () => { setValues(emptyValues(config.fields)); setDrawer('add'); };
   const openEdit = (row) => { setValues(config.edit.toValues(row)); setDrawer('edit'); };
@@ -211,6 +214,8 @@ export default function EntityPage({ config }) {
           </>
         )}
       />
+
+      {!error && <StatTiles stats={stats} loading={loading} />}
 
       <Card title={`All ${config.title}`}>
         <DataTable columns={columns} rows={rows} rowKey={config.idOf} loading={loading} error={error}

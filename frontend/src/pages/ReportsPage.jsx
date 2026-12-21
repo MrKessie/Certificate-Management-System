@@ -2,8 +2,8 @@ import { useMemo, useState } from 'react';
 import { request } from '../api/client';
 import { api } from '../api/endpoints';
 import { alertError, downloadResponse, useFetch } from '../utils';
-import { Card, PageHeader } from '../components/ui';
-import { BarList, ColumnChart } from '../components/charts';
+import { Card, PageHeader, StatTiles } from '../components/ui';
+import Chart from '../components/Chart';
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
@@ -24,23 +24,12 @@ const series = [
   { key: 'onlineVerifications', title: 'Verified online', unit: 'checks' },
 ];
 
-function StatTile({ label, value, note }) {
-  return (
-    <div className="col-sm-6 col-xl">
-      <div className="stat-tile">
-        <div className="stat-tile-label">{label}</div>
-        <div className="stat-tile-value">{Number(value ?? 0).toLocaleString()}</div>
-        {note && <div className="stat-tile-note">{note}</div>}
-      </div>
-    </div>
-  );
-}
-
 export default function ReportsPage() {
   const [range, setRange] = useState(() => presetRange('12m'));
   const [preset, setPreset] = useState('12m');
   const [showTable, setShowTable] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [orgTable, setOrgTable] = useState(false);
   const [from, to] = range;
   const { data, loading, error } = useFetch(api.reports.summary(from, to), null);
 
@@ -64,10 +53,7 @@ export default function ReportsPage() {
   };
 
   const monthly = data?.monthly || [];
-  const charts = useMemo(() => series.map((s) => ({
-    ...s,
-    data: monthly.map((m) => ({ label: monthLabel(m.month), fullLabel: monthLabel(m.month, true), value: m[s.key] })),
-  })), [monthly]);
+  const months = useMemo(() => monthly.map((m) => monthLabel(m.month)), [monthly]);
 
   const t = data?.totals || {};
 
@@ -105,13 +91,13 @@ export default function ReportsPage() {
 
       {data && (
         <>
-          <div className="row g-3 mb-4">
-            <StatTile label="Certificates added" value={t.certificatesAdded} />
-            <StatTile label="Collected" value={t.issued} />
-            <StatTile label="Verified by staff" value={t.staffVerifications} />
-            <StatTile label="Verified online" value={t.onlineVerifications}
-                      note={t.onlineNotFound ? `${t.onlineNotFound.toLocaleString()} unknown code(s) entered` : null} />
-          </div>
+          <StatTiles stats={[
+            { label: 'Certificates added', value: t.certificatesAdded ?? 0, icon: 'bi-file-earmark-plus' },
+            { label: 'Collected', value: t.issued ?? 0, icon: 'bi-box-arrow-up-right', tone: 'success' },
+            { label: 'Verified by staff', value: t.staffVerifications ?? 0, icon: 'bi-patch-check', tone: 'info' },
+            { label: 'Verified online', value: t.onlineVerifications ?? 0, icon: 'bi-qr-code-scan', tone: 'info',
+              note: t.onlineNotFound ? `${t.onlineNotFound.toLocaleString()} unknown code(s) entered` : null },
+          ]} />
 
           <Card title="Activity by month" actions={(
             <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setShowTable((s) => !s)} aria-pressed={showTable}>
@@ -132,10 +118,11 @@ export default function ReportsPage() {
               </div>
             ) : (
               <div className="row g-4">
-                {charts.map((c) => (
-                  <div key={c.key} className="col-lg-6">
-                    <h3 className="chart-title">{c.title}</h3>
-                    <ColumnChart data={c.data} valueName={c.unit.charAt(0).toUpperCase() + c.unit.slice(1)} />
+                {series.map((s) => (
+                  <div key={s.key} className="col-lg-6">
+                    <h3 className="chart-title">{s.title}</h3>
+                    <Chart series={[{ name: s.title, data: monthly.map((m) => m[s.key]) }]} categories={months}
+                           unit={s.unit} height={220} ariaLabel={`${s.title} by month`} />
                   </div>
                 ))}
               </div>
@@ -145,20 +132,41 @@ export default function ReportsPage() {
           <div className="row g-4">
             <div className="col-lg-6">
               <Card title="Certificates by status today">
-                <BarList data={data.statusCounts.map((s) => ({ label: s.label, value: s.count }))} />
+                <Chart horizontal valueLabels height={60 + data.statusCounts.length * 40}
+                       series={[{ name: 'Certificates', data: data.statusCounts.map((s) => s.count) }]}
+                       categories={data.statusCounts.map((s) => s.label)} unit="certificates"
+                       ariaLabel="Certificates by status" />
               </Card>
             </div>
             <div className="col-lg-6">
               <Card title="Not yet collected, by faculty">
-                <BarList data={data.pendingByFaculty.map((f) => ({ label: f.faculty, value: f.count }))}
-                         emptyText="Every certificate has been collected." />
+                {data.pendingByFaculty.length === 0 ? (
+                  <p className="text-muted mb-0">Every certificate has been collected.</p>
+                ) : (
+                  <Chart horizontal valueLabels height={60 + data.pendingByFaculty.length * 40}
+                         series={[{ name: 'Not collected', data: data.pendingByFaculty.map((f) => f.count) }]}
+                         categories={data.pendingByFaculty.map((f) => f.faculty)} unit="certificates"
+                         ariaLabel="Certificates not yet collected, by faculty" />
+                )}
               </Card>
             </div>
           </div>
 
-          <Card title="Organisations that verified most">
+          <Card title="Organisations that verified most" actions={data.topOrganizations.length > 0 && (
+            <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => setOrgTable((s) => !s)} aria-pressed={orgTable}>
+              <i className={`bi ${orgTable ? 'bi-bar-chart' : 'bi-table'} me-1`} />{orgTable ? 'Show chart' : 'Show table'}
+            </button>
+          )}>
             {data.topOrganizations.length === 0 ? (
               <p className="text-muted mb-0">No verifications with an organisation name in these dates.</p>
+            ) : !orgTable ? (
+              <Chart horizontal stacked height={80 + data.topOrganizations.length * 36}
+                     series={[
+                       { name: 'By staff', data: data.topOrganizations.map((o) => o.staff) },
+                       { name: 'Online', data: data.topOrganizations.map((o) => o.online) },
+                     ]}
+                     categories={data.topOrganizations.map((o) => o.organization)} unit="verifications"
+                     ariaLabel="Verifications by organisation, by staff and online" />
             ) : (
               <div className="table-responsive">
                 <table className="table mb-0">

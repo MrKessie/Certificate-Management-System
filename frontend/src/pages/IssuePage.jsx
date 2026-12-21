@@ -2,6 +2,22 @@ import CertificateActionPage from '../components/CertificateActionPage';
 import { api } from '../api/endpoints';
 import { formatDate } from '../utils';
 
+// ---------- Stat tiles ----------
+const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const startOfMonth = () => new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+const since = (rows, dateOf, from) => rows.filter((r) => dateOf(r) && new Date(dateOf(r)) >= from).length;
+function issueStats(rows, user) {
+  const dateOf = (r) => r.dateIssued;
+  const mine = rows.filter((r) => r.userId?.userId === user.userId).length;
+  return [
+    { label: 'Issued in total', value: rows.length, icon: 'bi-box-arrow-up-right' },
+    { label: 'Issued this month', value: since(rows, dateOf, startOfMonth()), icon: 'bi-calendar-month', tone: 'info' },
+    { label: 'Issued today', value: since(rows, dateOf, startOfDay()), icon: 'bi-calendar-day', tone: 'success' },
+    { label: 'Issued by you', value: mine, icon: 'bi-person-check', tone: 'warning',
+      note: rows.length ? `${Math.round((mine / rows.length) * 100)}% of all issues` : null },
+  ];
+}
+
 const config = {
   title: 'Issue Certificate',
   verb: 'Issue',
@@ -19,6 +35,8 @@ const config = {
   recordsTitle: 'Issued Certificates',
   emptyText: 'No certificates have been issued yet.',
   idOf: (r) => r.issueId,
+  stats: issueStats,
+  chart: { title: 'Certificates issued in the last 12 months', name: 'Issued', unit: 'certificates', dateOf: (r) => r.dateIssued },
   defaultSort: { key: 'dateIssued', dir: 'desc' },
   columns: [
     { key: 'issueId', label: 'Issue ID' },
