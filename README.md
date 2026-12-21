@@ -5,22 +5,19 @@ This is a system for managing certificates for graduate students.
 ---
 
 ## 📖 Table of Contents
-- [About](#about)
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Screenshots / Demo](#screenshots--demo)
-- [Contributing](#contributing)
-- [Roadmap](#roadmap)
-- [Changelog](#changelog)
-- [License](#license)
-- [Acknowledgements](#acknowledgements)
+- [About](#-about)
+- [Features](#-features)
+- [Tech stack](#-tech-stack)
+- [Installation](#️-installation)
+- [Usage](#-usage)
+- [Configuration](#️-configuration)
+  - [Restoring a backup](#restoring-a-backup)
+  - [Automatic checks](#automatic-checks)
 
 ---
 
 ## 📌 About
-Most educatinal institutions still rely on the traditional methods for managing certificates. Certificate Management System is a Spring Boot project. It is a system that allows educational institutions to manage the issuance of certificates to students who have have completed school. 
+Most educational institutions still rely on the traditional methods for managing certificates. Certificate Management System is a Spring Boot project. It is a system that allows educational institutions to manage the issuance of certificates to students who have completed school. 
 
 ---
 
@@ -31,10 +28,22 @@ Most educatinal institutions still rely on the traditional methods for managing 
 - ✅ Status tracking (requested → printed → signed → ready for collection → collected), with email and SMS to the student when it is ready
 - ✅ Student profile: details, certificates, status history, collections, verifications and messages on one page
 - ✅ Issuing and verifying certificates, singly or from a spreadsheet
-- ✅ Statistics with charts and an Excel export
+- ✅ Dashboard with totals, a 12-month trend chart and certificates by status
+- ✅ Charts on the statistics, user activity, online checks, issue and verify pages
+- ✅ Summary cards at the top of every setup and certificate page (the certificate cards also filter the table by status)
+- ✅ Statistics report for any date range, with an Excel export
 - ✅ Account security: first-login password change, password reset by email, lockout after failed sign-ins, optional two-factor sign-in for administrators
 - ✅ Nightly backups of the database and the certificate PDFs
 - ✅ User activity tracking
+
+---
+
+## 🧰 Tech stack
+| Part | Built with |
+|---|---|
+| Backend | Java 22, Spring Boot 3 (Web, Security, Data JPA, Mail), PostgreSQL, Apache POI (Excel), PDFBox, ZXing (QR codes) |
+| Frontend | React 19, Vite, React Router, Bootstrap 5, react-select, ApexCharts (`react-apexcharts`), SweetAlert2, PDF.js |
+| Tests and CI | JUnit 5, Spring Boot Test, GitHub Actions |
 
 ---
 
@@ -75,11 +84,20 @@ Open http://localhost:5173. Vite reloads the page as you edit and forwards API c
 
 ## 🛠️ Usage
 - Sign in at http://localhost:8080. New users get a temporary password from an administrator and choose their own at first sign-in.
-- **Certificates**: add a PDF, or upload a zip of PDFs named after the student IDs. Move each certificate through its statuses with the ⇄ button;
+- **Dashboard** shows the totals, certificates added and collected over the last 12 months (switch to *Show table* for the numbers)
+  and how many certificates are at each status.
+- **Setup** pages (academic years, faculties, departments, programmes, students, users) open with summary cards, such as the largest
+  faculty, departments without programmes, students still awaiting a certificate, or locked user accounts.
+- **Certificates**: the cards at the top count certificates being prepared, ready for collection and collected; click one to show only
+  those certificates (click it again to show all). Add a PDF, or upload a zip of PDFs named after the student IDs. Move each certificate through its statuses with the ⇄ button;
   marking it *ready for collection* emails and texts the student. The QR button opens a print copy with the verification QR code and code.
+- **Issue / Verify Certificate** show this month's and today's totals and a chart of the last 12 months above the records.
 - **Find a student** with the search box at the top to see everything about them.
 - **Employers** open `/verify` (or scan the QR code) and type the code to see the certificate details.
-- **Reports → Statistics** shows activity by month, certificates by status and pending collections; *Export to Excel* downloads it all.
+- **Reports → Statistics** shows activity by month, certificates by status, pending collections by faculty and the organisations that
+  verified most, for any date range; *Export to Excel* downloads it all.
+- **Reports → Online Checks** charts lookups per day (found and not found) and lists every lookup on the public page.
+- **Reports → User Activity** charts actions per day and the most common actions; export a date range to PDF.
 - **System → Backups** lists the nightly backups and makes one on demand.
 
 ---
